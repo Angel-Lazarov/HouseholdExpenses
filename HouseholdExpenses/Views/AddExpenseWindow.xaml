@@ -1,0 +1,153 @@
+﻿<Window x:Class="HouseholdExpenses.Views.AddExpenseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding WindowTitle}"
+        Height="650"
+        Width="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="#F4F6F9">
+
+    <Window.Resources>
+        <Style x:Key="ExpenseTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD2DC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style x:Key="ExpenseLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#263449"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+
+            <TextBlock Text="Продукт"
+                       Style="{StaticResource ExpenseLabelStyle}"/>
+
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="42"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox x:Name="ProductTextBox"
+                         Grid.Column="0"
+                         Style="{StaticResource ExpenseTextBoxStyle}"
+                         Text="{Binding ProductSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         TextChanged="ProductTextBox_TextChanged"
+                         KeyDown="ProductTextBox_KeyDown"
+                         BorderThickness="1,1,0,1"/>
+
+                <Button Grid.Column="1"
+                        Content="▼"
+                        FontSize="13"
+                        Foreground="#263449"
+                        Background="White"
+                        BorderBrush="#CBD2DC"
+                        BorderThickness="0,1,1,1"
+                        Click="ProductDropdownButton_Click"
+                        Focusable="False"/>
+
+                <Popup x:Name="ProductSuggestionsPopup"
+                       PlacementTarget="{Binding ElementName=ProductTextBox}"
+                       Placement="Bottom"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade">
+
+                    <Border Background="White"
+                            BorderBrush="#CBD2DC"
+                            BorderThickness="1"
+                            Width="{Binding ActualWidth, ElementName=ProductTextBox}"
+                            MaxHeight="240">
+
+                        <ListBox x:Name="ProductSuggestionsList"
+                                 ItemsSource="{Binding FilteredProducts}"
+                                 DisplayMemberPath="DisplayName"
+                                 FontSize="15"
+                                 BorderThickness="0"
+                                 MouseLeftButtonUp="ProductSuggestionsList_MouseLeftButtonUp"
+                                 KeyDown="ProductSuggestionsList_KeyDown"/>
+                    </Border>
+                </Popup>
+            </Grid>
+
+            <TextBlock Text="Категория"
+                       Style="{StaticResource ExpenseLabelStyle}"/>
+
+            <TextBox Text="{Binding CategoryName, Mode=OneWay}"
+                     Style="{StaticResource ExpenseTextBoxStyle}"
+                     IsReadOnly="True"
+                     Background="#E9EDF2"
+                     Margin="0,0,0,18"/>
+
+            <TextBlock Text="Дата на покупката"
+                       Style="{StaticResource ExpenseLabelStyle}"/>
+
+            <DatePicker SelectedDate="{Binding PurchaseDate, Mode=TwoWay}"
+                        DisplayDateEnd="{Binding MaxPurchaseDate, Mode=OneWay}"
+                        Height="42"
+                        FontSize="15"
+                        VerticalContentAlignment="Center"
+                        Margin="0,0,0,18"/>
+
+            <TextBlock Text="{Binding PriceLabel}"
+                       Style="{StaticResource ExpenseLabelStyle}"/>
+
+            <TextBox Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource ExpenseTextBoxStyle}"
+                     IsEnabled="{Binding IsPriceEditable}"
+                     Margin="0,0,0,18"/>
+
+            <TextBlock Text="Количество"
+                       Style="{StaticResource ExpenseLabelStyle}"/>
+
+            <TextBox Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource ExpenseTextBoxStyle}"
+                     IsEnabled="{Binding IsQuantityEditable}"
+                     Margin="0,0,0,18"/>
+
+            <TextBlock Text="{Binding TotalAmount, StringFormat={}{0:F2} €}"
+                       FontSize="25"
+                       FontWeight="Bold"
+                       Foreground="#263449"
+                       Margin="0,0,0,12"/>
+
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#D32F2F"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+
+            <Button Content="Отказ"
+                    Command="{Binding CancelCommand}"
+                    Width="105"
+                    Height="40"
+                    Margin="0,0,10,0"/>
+
+            <Button Content="{Binding SaveButtonText}"
+                    Command="{Binding SaveCommand}"
+                    Width="145"
+                    Height="40"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,58 @@
+﻿<UserControl x:Class="HouseholdExpenses.Views.Controls.MainNavigation"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border Background="#263449"
+            Padding="24,16">
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Household Expenses"
+                       Foreground="White"
+                       FontSize="20"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+
+                <Button Content="Начало"
+                        Command="{Binding DataContext.NavigateHomeCommand,
+                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                        Margin="8,0"
+                        Padding="12,8"/>
+
+                <Button Content="Разходи"
+                        Command="{Binding DataContext.NavigateExpensesCommand,
+                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                        Margin="8,0"
+                        Padding="12,8"/>
+
+                <Button Content="Продукти"
+                        Command="{Binding DataContext.NavigateProductsCommand,
+                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                        Margin="8,0"
+                        Padding="12,8"/>
+
+                <Button Content="Категории"
+                        Command="{Binding DataContext.NavigateCategoriesCommand,
+                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                        Margin="8,0" 
+                        Padding="12,8"/>
+
+                <Button Content="Справки"
+                        Command="{Binding DataContext.NavigateReportsCommand,
+                                  RelativeSource={RelativeSource AncestorType=Window}}"
+                        Margin="8,0"
+                        Padding="12,8"/>
+
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,115 @@
+﻿<UserControl x:Class="HouseholdExpenses.Views.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F6F9">
+
+    <StackPanel Margin="24">
+
+        <TextBlock Text="Месечен преглед"
+                   FontSize="24"
+                   FontWeight="SemiBold"
+                   Foreground="#263449"
+                   Margin="0,0,0,6"/>
+
+        <TextBlock Text="{Binding CurrentMonth}"
+                   FontSize="14"
+                   Foreground="#718096"
+                   Margin="0,0,0,20"/>
+
+        <Border Background="White"
+                CornerRadius="10"
+                Padding="24"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1">
+
+            <StackPanel>
+                <TextBlock Text="Общо разходи"
+                           FontSize="15"
+                           Foreground="#718096"
+                           Margin="0,0,0,12"/>
+
+                <TextBlock Text="{Binding MonthlyExpensesTotal,
+                                          StringFormat={}{0:N2} €}"
+                           FontSize="36"
+                           FontWeight="SemiBold"
+                           Foreground="#263449"/>
+            </StackPanel>
+
+        </Border>
+
+        <UniformGrid Columns="2"
+                     Margin="0,20,0,0">
+
+            <!-- Добавяне на разход -->
+            <Button Command="{Binding AddExpenseCommand}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="0"
+                    Margin="0,0,10,0"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"
+                    Cursor="Hand">
+
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Button.Template>
+
+                <Border Background="White"
+                        CornerRadius="10"
+                        Padding="20"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1">
+
+                    <StackPanel>
+                        <TextBlock Text="＋"
+                                   FontSize="30"
+                                   Foreground="#3182CE"
+                                   Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Добави разход"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263449"/>
+
+                        <TextBlock Text="Въведи нова покупка"
+                                   FontSize="13"
+                                   Foreground="#718096"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                </Border>
+            </Button>
+
+            <!-- Преглед на разходите -->
+            <Border Background="White"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="10,0,0,0"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1">
+
+                <StackPanel>
+                    <TextBlock Text="☷"
+                               FontSize="30"
+                               Foreground="#3182CE"
+                               Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Преглед на разходите"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="#263449"/>
+
+                    <TextBlock Text="Разгледай въведените покупки"
+                               FontSize="13"
+                               Foreground="#718096"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+            </Border>
+
+        </UniformGrid>
+
+    </StackPanel>
+</UserControl>

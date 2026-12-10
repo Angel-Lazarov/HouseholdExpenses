@@ -304,15 +304,24 @@ namespace HouseholdExpenses.ViewModels
 						_editingProductId.Value,
 						product,
 						CategorySearchText.Trim());
+
+					CreatedProduct = await _productService.GetByIdAsync(
+						_editingProductId.Value);
+
+					if (CreatedProduct == null)
+					{
+						throw new InvalidOperationException(
+							"Продуктът беше обновен, но не можа да бъде зареден отново.");
+					}
 				}
 				else
 				{
 					await _productService.AddAsync(
 						product,
 						CategorySearchText.Trim());
-				}
 
-				CreatedProduct = product;
+					CreatedProduct = product;
+				}
 
 				RequestClose?.Invoke(true);
 			}

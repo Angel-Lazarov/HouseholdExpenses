@@ -55,7 +55,17 @@ namespace HouseholdExpenses.Data.Repositories
 
 		public void Update(Expense expense)
 		{
-			_context.Expenses.Update(expense);
+			var entry = _context.Entry(expense);
+
+			if (entry.State == EntityState.Detached)
+			{
+				_context.Expenses.Attach(expense);
+			}
+
+			entry.Property(e => e.ProductId).IsModified = true;
+			entry.Property(e => e.PurchaseDate).IsModified = true;
+			entry.Property(e => e.Price).IsModified = true;
+			entry.Property(e => e.Quantity).IsModified = true;
 		}
 
 		public async Task DeleteAsync(int id)

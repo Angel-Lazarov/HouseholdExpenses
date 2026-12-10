@@ -3,6 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="#F4F6F9">
 
+    <UserControl.Resources>
+
+        <!-- Числови стойности, подравнени вдясно -->
+
+        <Style x:Key="CellTextRight"
+               TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#263449"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="Padding" Value="10,0,10,0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+
+    </UserControl.Resources>
+
     <Grid Margin="28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -10,7 +29,11 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Grid.Row="0" Margin="0,0,0,22">
+        <!-- Заглавие и бутон -->
+
+        <DockPanel Grid.Row="0"
+                   Margin="0,0,0,22">
+
             <TextBlock Text="Дневни разходи"
                        FontSize="26"
                        FontWeight="Bold"
@@ -22,13 +45,17 @@
                     Width="155"
                     Height="40"
                     DockPanel.Dock="Right"/>
+
         </DockPanel>
+
+        <!-- Общо за днес -->
 
         <Border Grid.Row="1"
                 Background="White"
                 CornerRadius="8"
                 Padding="18"
                 Margin="0,0,0,20">
+
             <StackPanel>
                 <TextBlock Text="Общо за днес"
                            FontSize="14"
@@ -40,22 +67,30 @@
                            Foreground="#263449"
                            Margin="0,5,0,0"/>
             </StackPanel>
+
         </Border>
+
+        <!-- Таблица и действия -->
 
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Покупки за днешния ден"
+            <TextBlock Grid.Row="0"
+                       Text="Покупки за днешния ден"
                        FontSize="17"
                        FontWeight="SemiBold"
                        Foreground="#263449"
                        Margin="0,0,0,12"/>
 
+            <!-- Таблица -->
+
             <DataGrid Grid.Row="1"
+                      Style="{StaticResource AppDataGridStyle}"
                       ItemsSource="{Binding TodayExpenses}"
                       SelectedItem="{Binding SelectedExpense, Mode=TwoWay}"
                       AutoGenerateColumns="False"
@@ -63,104 +98,8 @@
                       CanUserAddRows="False"
                       CanUserDeleteRows="False"
                       HeadersVisibility="Column"
-                      GridLinesVisibility="Horizontal"
-                      Background="White"
-                      RowHeight="24"
-                      MinRowHeight="24"
-                      FontSize="12"
-                      BorderThickness="0"
-                      Padding="0"
-                      RowDetailsVisibilityMode="Collapsed"
                       EnableRowVirtualization="True"
                       EnableColumnVirtualization="True">
-
-                <DataGrid.Resources>
-
-                    <!-- Текст, подравнен вляво -->
-                    <Style x:Key="CellTextLeft"
-                           TargetType="{x:Type TextBlock}">
-                        <Setter Property="VerticalAlignment" Value="Center"/>
-                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                        <Setter Property="TextAlignment" Value="Left"/>
-                        <Setter Property="Padding" Value="5,0"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="TextWrapping" Value="NoWrap"/>
-                    </Style>
-
-                    <!-- Центриран текст -->
-                    <Style x:Key="CellTextCentered"
-                           TargetType="{x:Type TextBlock}">
-                        <Setter Property="VerticalAlignment" Value="Center"/>
-                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                        <Setter Property="TextAlignment" Value="Center"/>
-                        <Setter Property="Padding" Value="5,0"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="TextWrapping" Value="NoWrap"/>
-                    </Style>
-
-                    <!-- Числови стойности, подравнени вдясно -->
-                    <Style x:Key="CellTextRight"
-                           TargetType="{x:Type TextBlock}">
-                        <Setter Property="VerticalAlignment" Value="Center"/>
-                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                        <Setter Property="TextAlignment" Value="Right"/>
-                        <Setter Property="Padding" Value="5,0,10,0"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="TextWrapping" Value="NoWrap"/>
-                    </Style>
-
-                </DataGrid.Resources>
-
-                <DataGrid.RowStyle>
-                    <Style TargetType="{x:Type DataGridRow}">
-                        <Setter Property="Height" Value="24"/>
-                        <Setter Property="MinHeight" Value="24"/>
-                        <Setter Property="MaxHeight" Value="24"/>
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                    </Style>
-                </DataGrid.RowStyle>
-
-                <DataGrid.CellStyle>
-                    <Style TargetType="{x:Type DataGridCell}">
-                        <Setter Property="Height" Value="24"/>
-                        <Setter Property="MinHeight" Value="24"/>
-                        <Setter Property="MaxHeight" Value="24"/>
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="Margin" Value="0"/>
-                        <Setter Property="BorderThickness" Value="0"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="{x:Type DataGridCell}">
-                                    <Border Background="{TemplateBinding Background}"
-                                            BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}"
-                                            SnapsToDevicePixels="True">
-                                        <ContentPresenter
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Center"
-                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
-                                    </Border>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </DataGrid.CellStyle>
-
-                <DataGrid.ColumnHeaderStyle>
-                    <Style TargetType="{x:Type DataGridColumnHeader}">
-                        <Setter Property="Height" Value="26"/>
-                        <Setter Property="MinHeight" Value="26"/>
-                        <Setter Property="MaxHeight" Value="26"/>
-                        <Setter Property="Padding" Value="5,0"/>
-                        <Setter Property="VerticalContentAlignment" Value="Center"/>
-                        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-                        <Setter Property="FontSize" Value="12"/>
-                    </Style>
-                </DataGrid.ColumnHeaderStyle>
 
                 <DataGrid.Columns>
 
@@ -185,7 +124,10 @@
                                         Width="120"/>
 
                 </DataGrid.Columns>
+
             </DataGrid>
+
+            <!-- Бутони -->
 
             <StackPanel Grid.Row="2"
                         Orientation="Horizontal"
@@ -208,7 +150,17 @@
                         Command="{Binding DeleteExpenseCommand}"
                         Width="100"
                         Height="36"/>
+
             </StackPanel>
+
+            <!-- Статус -->
+
+            <TextBlock Grid.Row="3"
+                       Text="{Binding StatusMessage}"
+                       Foreground="#718096"
+                       FontSize="12"
+                       Margin="0,10,0,0"/>
+
         </Grid>
     </Grid>
 </UserControl>

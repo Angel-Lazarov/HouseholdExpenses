@@ -110,6 +110,7 @@ namespace HouseholdExpenses.ViewModels
 			catch (Exception ex)
 			{
 				StatusMessage = "Грешка при зареждане: " + ex.Message;
+				throw;
 			}
 		}
 
@@ -154,16 +155,12 @@ namespace HouseholdExpenses.ViewModels
 				if (window.ShowDialog() == true)
 				{
 					await RefreshAsync();
-					StatusMessage = "Продуктът беше добавен успешно.";
+					StatusMessage = "Продуктът е добавен успешно.";
 				}
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(
-					ex.Message,
-					"Грешка",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+				StatusMessage = "Грешка при добавяне: " + ex.Message;
 			}
 		}
 
@@ -184,16 +181,12 @@ namespace HouseholdExpenses.ViewModels
 				if (window.ShowDialog() == true)
 				{
 					await RefreshAsync();
-					StatusMessage = "Промените бяха запазени успешно.";
+					StatusMessage = "Продуктът е редактиран успешно.";
 				}
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(
-					ex.Message,
-					"Грешка",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+				StatusMessage = "Грешка при редактиране: " + ex.Message;
 			}
 		}
 
@@ -214,23 +207,15 @@ namespace HouseholdExpenses.ViewModels
 
 				await RefreshAsync();
 
-				StatusMessage = "Продуктът беше изтрит успешно.";
+				StatusMessage = "Продуктът е изтрит успешно.";
 			}
 			catch (InvalidOperationException ex)
 			{
-				MessageBox.Show(
-					ex.Message,
-					"Изтриването е невъзможно",
-					MessageBoxButton.OK,
-					MessageBoxImage.Information);
+				StatusMessage = "Изтриването е невъзможно: " + ex.Message;
 			}
 			catch (Exception ex)
 			{
-				MessageBox.Show(
-					ex.Message,
-					"Грешка",
-					MessageBoxButton.OK,
-					MessageBoxImage.Error);
+				StatusMessage = "Грешка при изтриване: " + ex.Message;
 			}
 		}
 	}

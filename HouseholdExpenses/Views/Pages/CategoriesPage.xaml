@@ -61,57 +61,21 @@
         <!-- Таблица -->
 
         <DataGrid Grid.Row="2"
+                  Style="{StaticResource AppDataGridStyle}"
                   ItemsSource="{Binding FilteredCategories}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"
                   CanUserDeleteRows="False"
                   CanUserResizeRows="False"
-                  SelectionMode="Single"
-                  RowHeight="26"
-                  ColumnHeaderHeight="25"
-                  FontSize="12"
-                  Background="White"
-                  BorderBrush="#DCE2EA"
-                  BorderThickness="1"
-                  GridLinesVisibility="Horizontal"
-                  HorizontalGridLinesBrush="#E8EDF3"
-                  VerticalGridLinesBrush="#E8EDF3"
-                  HeadersVisibility="Column">
-
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="HorizontalContentAlignment"
-                            Value="Center"/>
-                    <Setter Property="VerticalContentAlignment"
-                            Value="Center"/>
-                    <Setter Property="FontWeight"
-                            Value="SemiBold"/>
-                    <Setter Property="Foreground"
-                            Value="#263449"/>
-                    <Setter Property="Background"
-                            Value="#EDF1F6"/>
-                    <Setter Property="Padding"
-                            Value="5,0"/>
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
-
-            <DataGrid.CellStyle>
-                <Style TargetType="DataGridCell">
-                    <Setter Property="VerticalContentAlignment"
-                            Value="Center"/>
-                    <Setter Property="Padding"
-                            Value="6,0"/>
-                    <Setter Property="BorderThickness"
-                            Value="0"/>
-                </Style>
-            </DataGrid.CellStyle>
+                  SelectionMode="Single">
 
             <DataGrid.Columns>
 
                 <DataGridTextColumn Header="Категория"
                                     Binding="{Binding Name}"
-                                    Width="*"/>
+                                    Width="*"
+                                    ElementStyle="{StaticResource CellTextLeft}"/>
 
                 <DataGridTemplateColumn Header="Действия"
                                         Width="130">
@@ -138,7 +102,7 @@
 
         </DataGrid>
 
-        <!-- Съобщение -->
+        <!-- Съобщение за статус -->
 
         <TextBlock Grid.Row="3"
                    Text="{Binding StatusMessage}"

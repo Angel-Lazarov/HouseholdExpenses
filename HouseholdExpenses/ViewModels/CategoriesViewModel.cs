@@ -86,11 +86,15 @@ namespace HouseholdExpenses.ViewModels
 			try
 			{
 				_allCategories = await _categoryService.GetAllAsync();
+
 				ApplyFilter();
+
+				StatusMessage = "Категориите са заредени.";
 			}
 			catch (Exception ex)
 			{
 				StatusMessage = $"Грешка при зареждане: {ex.Message}";
+				throw;
 			}
 		}
 
@@ -118,33 +122,47 @@ namespace HouseholdExpenses.ViewModels
 
 		private async Task AddCategoryAsync()
 		{
-			var window =
-				_serviceProvider.GetRequiredService<AddCategoryWindow>();
-
-			window.Owner = Application.Current.MainWindow;
-
-			if (window.ShowDialog() == true)
+			try
 			{
-				await RefreshAsync();
-				StatusMessage = "Категорията беше добавена успешно.";
+				var window =
+					_serviceProvider.GetRequiredService<AddCategoryWindow>();
+
+				window.Owner = Application.Current.MainWindow;
+
+				if (window.ShowDialog() == true)
+				{
+					await RefreshAsync();
+					StatusMessage = "Категорията е добавена успешно.";
+				}
+			}
+			catch (Exception ex)
+			{
+				StatusMessage = $"Грешка при добавяне: {ex.Message}";
 			}
 		}
 
 		private async Task EditCategoryAsync(Category category)
 		{
-			var window =
-				_serviceProvider.GetRequiredService<AddCategoryWindow>();
-
-			if (window.DataContext is not AddCategoryViewModel viewModel)
-				return;
-
-			viewModel.SetCategoryForEditing(category);
-			window.Owner = Application.Current.MainWindow;
-
-			if (window.ShowDialog() == true)
+			try
 			{
-				await RefreshAsync();
-				StatusMessage = "Промените бяха запазени успешно.";
+				var window =
+					_serviceProvider.GetRequiredService<AddCategoryWindow>();
+
+				if (window.DataContext is not AddCategoryViewModel viewModel)
+					return;
+
+				viewModel.SetCategoryForEditing(category);
+				window.Owner = Application.Current.MainWindow;
+
+				if (window.ShowDialog() == true)
+				{
+					await RefreshAsync();
+					StatusMessage = "Категорията е редактирана успешно.";
+				}
+			}
+			catch (Exception ex)
+			{
+				StatusMessage = $"Грешка при редактиране: {ex.Message}";
 			}
 		}
 	}

@@ -1,4 +1,5 @@
-﻿using HouseholdExpenses.Data;
+﻿
+using HouseholdExpenses.Data;
 using HouseholdExpenses.Data.Repositories;
 using HouseholdExpenses.Services;
 using HouseholdExpenses.ViewModels;
@@ -39,7 +40,8 @@ namespace HouseholdExpenses
 			services.AddScoped<ProductService>();
 			services.AddScoped<ExpenseService>();
 
-			services.AddSingleton<NavigationService>();
+			// Навигацията използва същия Scope като страниците.
+			services.AddScoped<NavigationService>();
 
 			services.AddScoped<MainViewModel>();
 
@@ -71,6 +73,8 @@ namespace HouseholdExpenses
 
 			_serviceProvider = services.BuildServiceProvider();
 
+			// Един общ Scope за основния прозорец,
+			// навигацията, страниците и техните услуги.
 			_scope = _serviceProvider.CreateScope();
 
 			var dbContext = _scope.ServiceProvider
@@ -78,11 +82,11 @@ namespace HouseholdExpenses
 
 			dbContext.Database.Migrate();
 
-			var homePage = _scope.ServiceProvider
-				.GetRequiredService<HomePage>();
-
 			var navigationService = _scope.ServiceProvider
 				.GetRequiredService<NavigationService>();
+
+			var homePage = _scope.ServiceProvider
+				.GetRequiredService<HomePage>();
 
 			navigationService.CurrentPage = homePage;
 

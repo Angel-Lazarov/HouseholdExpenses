@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿
+using Microsoft.Extensions.DependencyInjection;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Controls;
@@ -30,13 +31,14 @@ namespace HouseholdExpenses.Services
 			}
 		}
 
-		public void NavigateTo<TPage>() 
+		public void NavigateTo<TPage>()
 			where TPage : UserControl
 		{
 			CurrentPage = _serviceProvider.GetRequiredService<TPage>();
 		}
 
-		private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+		private void OnPropertyChanged(
+			[CallerMemberName] string? propertyName = null)
 		{
 			PropertyChanged?.Invoke(
 				this,

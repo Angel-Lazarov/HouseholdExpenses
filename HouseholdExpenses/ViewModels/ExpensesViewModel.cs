@@ -21,6 +21,7 @@ namespace HouseholdExpenses.ViewModels
 		private bool _isLoading;
 		private bool _reloadRequested;
 		private string? _errorMessage;
+		private string _statusMessage = string.Empty;
 		private ExpenseRowViewModel? _selectedExpense;
 
 		public ExpensesViewModel(
@@ -110,6 +111,19 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
+		public string StatusMessage
+		{
+			get => _statusMessage;
+			private set
+			{
+				if (_statusMessage == value)
+					return;
+
+				_statusMessage = value;
+				OnPropertyChanged();
+			}
+		}
+
 		private void OpenAddExpenseWindow()
 		{
 			var window = _serviceProvider
@@ -134,6 +148,7 @@ namespace HouseholdExpenses.ViewModels
 				_reloadRequested = false;
 				IsLoading = true;
 				ErrorMessage = null;
+				StatusMessage = "Зареждане на разходите...";
 
 				try
 				{
@@ -162,10 +177,13 @@ namespace HouseholdExpenses.ViewModels
 					}
 
 					TodayTotal = TodayExpenses.Sum(e => e.TotalAmount);
+
+					StatusMessage = "Разходите са заредени.";
 				}
 				catch (Exception ex)
 				{
 					ErrorMessage = $"Грешка при зареждане: {ex.Message}";
+					StatusMessage = ErrorMessage;
 				}
 				finally
 				{
@@ -198,12 +216,17 @@ namespace HouseholdExpenses.ViewModels
 				if (window.ShowDialog() == true)
 				{
 					SelectedExpense = null;
+
 					await LoadTodayExpensesAsync();
+
+					if (ErrorMessage == null)
+						StatusMessage = "Разходът е редактиран успешно.";
 				}
 			}
 			catch (Exception ex)
 			{
 				ErrorMessage = $"Грешка при редактиране: {ex.Message}";
+				StatusMessage = ErrorMessage;
 			}
 		}
 
@@ -231,10 +254,14 @@ namespace HouseholdExpenses.ViewModels
 				SelectedExpense = null;
 
 				await LoadTodayExpensesAsync();
+
+				if (ErrorMessage == null)
+					StatusMessage = "Разходът е изтрит успешно.";
 			}
 			catch (Exception ex)
 			{
 				ErrorMessage = $"Грешка при изтриване: {ex.Message}";
+				StatusMessage = ErrorMessage;
 			}
 		}
 	}

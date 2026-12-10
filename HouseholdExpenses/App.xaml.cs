@@ -1,5 +1,4 @@
-﻿
-using HouseholdExpenses.Data;
+﻿using HouseholdExpenses.Data;
 using HouseholdExpenses.Data.Repositories;
 using HouseholdExpenses.Services;
 using HouseholdExpenses.ViewModels;
@@ -43,14 +42,19 @@ namespace HouseholdExpenses
 			services.AddSingleton<NavigationService>();
 
 			services.AddScoped<MainViewModel>();
+
 			services.AddScoped<HomeViewModel>();
 			services.AddScoped<HomePage>();
+
 			services.AddScoped<ExpensesViewModel>();
 			services.AddScoped<ExpensesPage>();
+
 			services.AddScoped<ProductsViewModel>();
 			services.AddScoped<ProductsPage>();
+
 			services.AddScoped<CategoriesViewModel>();
 			services.AddScoped<CategoriesPage>();
+
 			services.AddScoped<ReportsViewModel>();
 			services.AddScoped<ReportsPage>();
 
@@ -59,6 +63,9 @@ namespace HouseholdExpenses
 
 			services.AddTransient<AddProductViewModel>();
 			services.AddTransient<AddProductWindow>();
+
+			services.AddTransient<AddCategoryViewModel>();
+			services.AddTransient<AddCategoryWindow>();
 
 			services.AddScoped<MainWindow>();
 

@@ -1,7 +1,8 @@
 ﻿<UserControl x:Class="HouseholdExpenses.Views.Pages.ProductsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#F4F6F9">
+             Background="#F4F6F9"
+             Loaded="ProductsPage_Loaded">
 
     <Grid Margin="28">
         <Grid.RowDefinitions>

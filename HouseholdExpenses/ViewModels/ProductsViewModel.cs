@@ -60,8 +60,6 @@ namespace HouseholdExpenses.ViewModels
 						await DeleteProductAsync(item);
 				},
 				parameter => parameter is ProductListItem);
-
-			_ = LoadProductsAsync();
 		}
 
 		public string SearchText
@@ -95,7 +93,7 @@ namespace HouseholdExpenses.ViewModels
 		public string ProductCountText =>
 			$"Показани: {FilteredProducts.Count} от {_allProducts.Count}";
 
-		private async Task LoadProductsAsync()
+		public async Task RefreshAsync()
 		{
 			try
 			{
@@ -155,7 +153,7 @@ namespace HouseholdExpenses.ViewModels
 
 				if (window.ShowDialog() == true)
 				{
-					await LoadProductsAsync();
+					await RefreshAsync();
 					StatusMessage = "Продуктът беше добавен успешно.";
 				}
 			}
@@ -185,7 +183,7 @@ namespace HouseholdExpenses.ViewModels
 
 				if (window.ShowDialog() == true)
 				{
-					await LoadProductsAsync();
+					await RefreshAsync();
 					StatusMessage = "Промените бяха запазени успешно.";
 				}
 			}
@@ -214,7 +212,7 @@ namespace HouseholdExpenses.ViewModels
 			{
 				await _productService.DeleteAsync(item.Product.Id);
 
-				await LoadProductsAsync();
+				await RefreshAsync();
 
 				StatusMessage = "Продуктът беше изтрит успешно.";
 			}

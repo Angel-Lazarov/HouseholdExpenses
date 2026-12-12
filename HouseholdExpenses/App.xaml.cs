@@ -23,8 +23,12 @@ namespace HouseholdExpenses
 
 			var services = new ServiceCollection();
 
+			// Базата данни остава в папката на EXE файла.
+			string applicationDirectory =
+				Path.GetDirectoryName(Environment.ProcessPath!)!;
+
 			string dbPath = Path.Combine(
-				AppDomain.CurrentDomain.BaseDirectory,
+				applicationDirectory,
 				"HouseholdExpenses.db");
 
 			services.AddDbContext<AppDbContext>(options =>
@@ -40,7 +44,6 @@ namespace HouseholdExpenses
 			services.AddScoped<ProductService>();
 			services.AddScoped<ExpenseService>();
 
-			// Навигацията използва същия Scope като страниците.
 			services.AddScoped<NavigationService>();
 
 			services.AddScoped<MainViewModel>();
@@ -73,8 +76,6 @@ namespace HouseholdExpenses
 
 			_serviceProvider = services.BuildServiceProvider();
 
-			// Един общ Scope за основния прозорец,
-			// навигацията, страниците и техните услуги.
 			_scope = _serviceProvider.CreateScope();
 
 			var dbContext = _scope.ServiceProvider

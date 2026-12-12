@@ -421,7 +421,7 @@ namespace HouseholdExpenses.ViewModels
 					TotalAmount = group.Sum(e => e.TotalAmount),
 					Percentage = TotalExpenses == 0
 						? 0
-						: group.Sum(e => e.TotalAmount) / TotalExpenses * 100
+						: (double)(group.Sum(e => e.TotalAmount) / TotalExpenses * 100)
 				})
 				.OrderByDescending(summary => summary.TotalAmount)
 				.ToList();

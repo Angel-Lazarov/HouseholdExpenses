@@ -1,7 +1,9 @@
-﻿using HouseholdExpenses.Services;
+﻿
+using HouseholdExpenses.Services;
 using System.Windows.Controls;
 using HouseholdExpenses.Commands;
 using HouseholdExpenses.Views.Pages;
+using System;
 
 namespace HouseholdExpenses.ViewModels
 {
@@ -23,7 +25,7 @@ namespace HouseholdExpenses.ViewModels
 				() => _navigationService.NavigateTo<HomePage>());
 
 			NavigateExpensesCommand = new RelayCommand(
-			    () => _navigationService.NavigateTo<ExpensesPage>());
+				() => _navigationService.NavigateTo<ExpensesPage>());
 
 			NavigateProductsCommand = new RelayCommand(
 				() => _navigationService.NavigateTo<ProductsPage>());
@@ -35,7 +37,19 @@ namespace HouseholdExpenses.ViewModels
 				() => _navigationService.NavigateTo<ReportsPage>());
 		}
 
-		public string Title { get; } = "Месечни разходи";
+		public string Title { get; } = "Домашни разходи";
+
+		public string CopyrightPeriod
+		{
+			get
+			{
+				int currentYear = DateTime.Now.Year;
+
+				return currentYear == 2026
+					? "© 2026"
+					: $"© 2026–{currentYear}";
+			}
+		}
 
 		public UserControl? CurrentPage => _navigationService.CurrentPage;
 

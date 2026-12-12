@@ -3,113 +3,252 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="#F4F6F9">
 
-    <StackPanel Margin="24">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
 
-        <TextBlock Text="Месечен преглед"
-                   FontSize="24"
-                   FontWeight="SemiBold"
-                   Foreground="#263449"
-                   Margin="0,0,0,6"/>
+        <StackPanel Margin="24">
 
-        <TextBlock Text="{Binding CurrentMonth}"
-                   FontSize="14"
-                   Foreground="#718096"
-                   Margin="0,0,0,20"/>
+            <!-- Заглавие -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-        <Border Background="White"
-                CornerRadius="10"
-                Padding="24"
-                BorderBrush="#E2E8F0"
-                BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="Начало"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="#263449"/>
 
-            <StackPanel>
-                <TextBlock Text="Общо разходи"
-                           FontSize="15"
-                           Foreground="#718096"
-                           Margin="0,0,0,12"/>
+                    <TextBlock Text="{Binding CurrentMonth}"
+                               FontSize="14"
+                               Foreground="#718096"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
 
-                <TextBlock Text="{Binding MonthlyExpensesTotal,
-                                          StringFormat={}{0:N2} €}"
-                           FontSize="36"
-                           FontWeight="SemiBold"
-                           Foreground="#263449"/>
-            </StackPanel>
+                <Button Grid.Column="1"
+                        Content="＋  Добави разход"
+                        Command="{Binding AddExpenseCommand}"
+                        Height="36"
+                        Padding="14,0"
+                        Background="#315B85"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        VerticalAlignment="Center">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
 
-        </Border>
-
-        <UniformGrid Columns="2"
-                     Margin="0,20,0,0">
-
-            <!-- Добавяне на разход -->
-            <Button Command="{Binding AddExpenseCommand}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Padding="0"
-                    Margin="0,0,10,0"
-                    HorizontalContentAlignment="Stretch"
-                    VerticalContentAlignment="Stretch"
-                    Cursor="Hand">
-
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <ContentPresenter/>
-                    </ControlTemplate>
-                </Button.Template>
-
-                <Border Background="White"
-                        CornerRadius="10"
-                        Padding="20"
-                        BorderBrush="#E2E8F0"
-                        BorderThickness="1">
-
-                    <StackPanel>
-                        <TextBlock Text="＋"
-                                   FontSize="30"
-                                   Foreground="#3182CE"
-                                   Margin="0,0,0,10"/>
-
-                        <TextBlock Text="Добави разход"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Foreground="#263449"/>
-
-                        <TextBlock Text="Въведи нова покупка"
-                                   FontSize="13"
-                                   Foreground="#718096"
-                                   Margin="0,6,0,0"/>
-                    </StackPanel>
-
-                </Border>
-            </Button>
-
-            <!-- Преглед на разходите -->
+            <!-- Общо разходи -->
             <Border Background="White"
                     CornerRadius="10"
-                    Padding="20"
-                    Margin="10,0,0,0"
+                    Padding="22"
                     BorderBrush="#E2E8F0"
                     BorderThickness="1">
 
                 <StackPanel>
-                    <TextBlock Text="☷"
-                               FontSize="30"
-                               Foreground="#3182CE"
-                               Margin="0,0,0,10"/>
+                    <TextBlock Text="Общо разходи"
+                               FontSize="15"
+                               Foreground="#718096"
+                               Margin="0,0,0,8"/>
 
-                    <TextBlock Text="Преглед на разходите"
-                               FontSize="18"
+                    <TextBlock Text="{Binding MonthlyExpensesTotal,
+                                              StringFormat={}{0:N2} €}"
+                               FontSize="34"
                                FontWeight="SemiBold"
                                Foreground="#263449"/>
 
-                    <TextBlock Text="Разгледай въведените покупки"
+                    <!-- Сравнение с предходния месец -->
+                    <TextBlock Text="{Binding ComparisonText}"
+                               Foreground="{Binding ComparisonColor}"
                                FontSize="13"
-                               Foreground="#718096"
-                               Margin="0,6,0,0"/>
+                               FontWeight="SemiBold"
+                               Margin="0,8,0,0"/>
                 </StackPanel>
-
             </Border>
 
-        </UniformGrid>
+            <!-- Задължителни и допълнителни разходи -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
 
-    </StackPanel>
+                <Border Grid.Column="0"
+                        Background="White"
+                        CornerRadius="10"
+                        Padding="18"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1">
+
+                    <StackPanel>
+                        <TextBlock Text="Задължителни"
+                                   FontSize="14"
+                                   Foreground="#718096"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Text="{Binding MandatoryExpenses,
+                                                  StringFormat={}{0:N2} €}"
+                                   FontSize="23"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263449"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Background="White"
+                        CornerRadius="10"
+                        Padding="18"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1">
+
+                    <StackPanel>
+                        <TextBlock Text="Допълнителни"
+                                   FontSize="14"
+                                   Foreground="#718096"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBlock Text="{Binding AdditionalExpenses,
+                                                  StringFormat={}{0:N2} €}"
+                                   FontSize="23"
+                                   FontWeight="SemiBold"
+                                   Foreground="#263449"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Разходи по категории -->
+            <Border Background="White"
+                    CornerRadius="10"
+                    Padding="22"
+                    Margin="0,16,0,0"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1">
+
+                <StackPanel>
+                    <TextBlock Text="Разходи по категории"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="#263449"
+                               Margin="0,0,0,18"/>
+
+                    <DataGrid ItemsSource="{Binding CategorySummaries}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserSortColumns="True">
+
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid"
+                                   BasedOn="{StaticResource AppDataGridStyle}">
+                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CategorySummaries.Count}"
+                                                 Value="0">
+                                        <Setter Property="Visibility"
+                                                Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+
+                        <DataGrid.Columns>
+
+                            <!-- Категория -->
+                            <DataGridTextColumn Header="Категория"
+                                                Width="35*"
+                                                Binding="{Binding CategoryName}"
+                                                ElementStyle="{StaticResource CellTextLeft}"/>
+
+                            <!-- Общо разходи -->
+                            <DataGridTextColumn Header="Общо разходи"
+                                                Width="25*"
+                                                Binding="{Binding TotalAmount,
+                                                          StringFormat={}{0:N2} €}"
+                                                ElementStyle="{StaticResource CellTextCentered}"/>
+
+                            <!-- Дял -->
+                            <DataGridTemplateColumn Header="Дял"
+                                                    Width="40*"
+                                                    SortMemberPath="Percentage">
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="8,0"
+                                              Height="20"
+                                              VerticalAlignment="Center">
+
+                                            <Border Background="#E8EDF2"
+                                                    CornerRadius="4"
+                                                    ClipToBounds="True">
+                                                <ProgressBar Minimum="0"
+                                                             Maximum="100"
+                                                             Value="{Binding Percentage}"
+                                                             Height="20"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="#5286B5"
+                                                             Background="#E8EDF2"
+                                                             BorderThickness="0"/>
+                                            </Border>
+
+                                            <TextBlock Text="{Binding Percentage,
+                                                              StringFormat={}{0:N2}%}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       TextAlignment="Center"
+                                                       FontFamily="Segoe UI"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#263449"
+                                                       Margin="0"
+                                                       Padding="0"
+                                                       IsHitTestVisible="False"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Съобщение при липса на разходи -->
+                    <TextBlock Text="Все още няма разходи по категории за текущия месец."
+                               FontSize="13"
+                               Foreground="#718096"
+                               TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CategorySummaries.Count}"
+                                                 Value="0">
+                                        <Setter Property="Visibility"
+                                                Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

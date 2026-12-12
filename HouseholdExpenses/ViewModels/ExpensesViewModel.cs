@@ -8,7 +8,6 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Input;
 
 namespace HouseholdExpenses.ViewModels
 {
@@ -22,7 +21,6 @@ namespace HouseholdExpenses.ViewModels
 		private bool _reloadRequested;
 		private string? _errorMessage;
 		private string _statusMessage = string.Empty;
-		private ExpenseRowViewModel? _selectedExpense;
 
 		public ExpensesViewModel(
 			IServiceProvider serviceProvider,
@@ -35,42 +33,22 @@ namespace HouseholdExpenses.ViewModels
 
 			AddExpenseCommand = new RelayCommand(OpenAddExpenseWindow);
 
-			RefreshCommand = new RelayCommand(
-				async () => await LoadTodayExpensesAsync());
-
 			EditExpenseCommand = new RelayCommand(
-				async () => await EditSelectedExpenseAsync(),
-				() => SelectedExpense != null);
+				async (id) => await EditExpenseAsync(Convert.ToInt32(id)),
+				(id) => id != null);
 
 			DeleteExpenseCommand = new RelayCommand(
-				async () => await DeleteSelectedExpenseAsync(),
-				() => SelectedExpense != null);
+				async (id) => await DeleteExpenseAsync(Convert.ToInt32(id)),
+				(id) => id != null);
 		}
 
 		public string Title { get; } = "Разходи";
 
 		public ObservableCollection<ExpenseRowViewModel> TodayExpenses { get; }
 
-		public ICommand AddExpenseCommand { get; }
-		public ICommand RefreshCommand { get; }
-		public ICommand EditExpenseCommand { get; }
-		public ICommand DeleteExpenseCommand { get; }
-
-		public ExpenseRowViewModel? SelectedExpense
-		{
-			get => _selectedExpense;
-			set
-			{
-				if (_selectedExpense == value)
-					return;
-
-				_selectedExpense = value;
-				OnPropertyChanged();
-
-				((RelayCommand)EditExpenseCommand).RaiseCanExecuteChanged();
-				((RelayCommand)DeleteExpenseCommand).RaiseCanExecuteChanged();
-			}
-		}
+		public RelayCommand AddExpenseCommand { get; }
+		public RelayCommand EditExpenseCommand { get; }
+		public RelayCommand DeleteExpenseCommand { get; }
 
 		public decimal TodayTotal
 		{
@@ -193,13 +171,8 @@ namespace HouseholdExpenses.ViewModels
 			} while (_reloadRequested);
 		}
 
-		private async Task EditSelectedExpenseAsync()
+		private async Task EditExpenseAsync(int expenseId)
 		{
-			if (SelectedExpense == null)
-				return;
-
-			var selectedId = SelectedExpense.Id;
-
 			try
 			{
 				var window = _serviceProvider
@@ -209,14 +182,12 @@ namespace HouseholdExpenses.ViewModels
 					throw new InvalidOperationException(
 						"Не може да бъде зареден прозорецът за редактиране.");
 
-				await viewModel.InitializeForEditAsync(selectedId);
+				await viewModel.InitializeForEditAsync(expenseId);
 
 				window.Owner = Application.Current.MainWindow;
 
 				if (window.ShowDialog() == true)
 				{
-					SelectedExpense = null;
-
 					await LoadTodayExpensesAsync();
 
 					if (ErrorMessage == null)
@@ -230,16 +201,16 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
-		private async Task DeleteSelectedExpenseAsync()
+		private async Task DeleteExpenseAsync(int expenseId)
 		{
-			if (SelectedExpense == null)
+			var expense = TodayExpenses
+				.FirstOrDefault(e => e.Id == expenseId);
+
+			if (expense == null)
 				return;
 
-			var selectedId = SelectedExpense.Id;
-			var productName = SelectedExpense.ProductName;
-
 			var result = MessageBox.Show(
-				$"Сигурен ли си, че искаш да изтриеш разхода за „{productName}“?",
+				$"Сигурен ли си, че искаш да изтриеш разхода за „{expense.ProductName}“?",
 				"Изтриване на разход",
 				MessageBoxButton.YesNo,
 				MessageBoxImage.Warning);
@@ -249,9 +220,7 @@ namespace HouseholdExpenses.ViewModels
 
 			try
 			{
-				await _expenseService.DeleteAsync(selectedId);
-
-				SelectedExpense = null;
+				await _expenseService.DeleteAsync(expenseId);
 
 				await LoadTodayExpensesAsync();
 

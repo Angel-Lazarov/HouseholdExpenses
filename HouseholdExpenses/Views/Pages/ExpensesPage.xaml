@@ -5,8 +5,6 @@
 
     <UserControl.Resources>
 
-        <!-- Числови стойности, подравнени вдясно -->
-
         <Style x:Key="CellTextRight"
                TargetType="{x:Type TextBlock}">
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -29,8 +27,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Заглавие и бутон -->
-
+        <!-- Заглавие и бутон за добавяне -->
         <DockPanel Grid.Row="0"
                    Margin="0,0,0,22">
 
@@ -49,7 +46,6 @@
         </DockPanel>
 
         <!-- Общо за днес -->
-
         <Border Grid.Row="1"
                 Background="White"
                 CornerRadius="8"
@@ -70,13 +66,11 @@
 
         </Border>
 
-        <!-- Таблица и действия -->
-
+        <!-- Таблица -->
         <Grid Grid.Row="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
@@ -87,75 +81,113 @@
                        Foreground="#263449"
                        Margin="0,0,0,12"/>
 
-            <!-- Таблица -->
-
             <DataGrid Grid.Row="1"
                       Style="{StaticResource AppDataGridStyle}"
                       ItemsSource="{Binding TodayExpenses}"
-                      SelectedItem="{Binding SelectedExpense, Mode=TwoWay}"
                       AutoGenerateColumns="False"
                       IsReadOnly="True"
                       CanUserAddRows="False"
                       CanUserDeleteRows="False"
+                      CanUserReorderColumns="False"
+                      CanUserResizeRows="False"
+                      CanUserSortColumns="True"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
                       HeadersVisibility="Column"
                       EnableRowVirtualization="True"
                       EnableColumnVirtualization="True">
 
                 <DataGrid.Columns>
 
+                    <!-- Продукт -->
                     <DataGridTextColumn Header="Продукт"
                                         Binding="{Binding ProductName}"
                                         ElementStyle="{StaticResource CellTextLeft}"
                                         Width="3*"/>
 
+                    <!-- Единична цена -->
                     <DataGridTextColumn Header="Ед. цена"
                                         Binding="{Binding Price, StringFormat={}{0:F2} €}"
                                         ElementStyle="{StaticResource CellTextRight}"
                                         Width="110"/>
 
+                    <!-- Количество -->
                     <DataGridTextColumn Header="Количество"
                                         Binding="{Binding Quantity}"
                                         ElementStyle="{StaticResource CellTextCentered}"
                                         Width="100"/>
 
+                    <!-- Общо -->
                     <DataGridTextColumn Header="Общо"
                                         Binding="{Binding TotalAmount, StringFormat={}{0:F2} €}"
                                         ElementStyle="{StaticResource CellTextRight}"
                                         Width="120"/>
 
+                    <!-- Действия -->
+                    <DataGridTemplateColumn Header="Действия"
+                                            Width="75"
+                                            MinWidth="75">
+
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Margin="9,0">
+
+                                    <!-- Редактиране -->
+                                    <Button Command="{Binding DataContext.EditExpenseCommand,
+                                                RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                            CommandParameter="{Binding Id}"
+                                            ToolTip="Редактирай"
+                                            Width="25"
+                                            Height="23"
+                                            Padding="0"
+                                            Margin="0,0,5,0"
+                                            Background="#EAF0F7"
+                                            Foreground="#263449"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            VerticalAlignment="Center">
+
+                                        <TextBlock Text="✎"
+                                                   FontSize="14"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Button>
+
+                                    <!-- Изтриване -->
+                                    <Button Command="{Binding DataContext.DeleteExpenseCommand,
+                                                RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                            CommandParameter="{Binding Id}"
+                                            ToolTip="Изтрий"
+                                            Width="25"
+                                            Height="23"
+                                            Padding="0"
+                                            Background="#FCEBEC"
+                                            Foreground="#C62828"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            VerticalAlignment="Center">
+
+                                        <TextBlock Text="✕"
+                                                   FontSize="13"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Button>
+
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+
+                    </DataGridTemplateColumn>
+
                 </DataGrid.Columns>
 
             </DataGrid>
 
-            <!-- Бутони -->
-
-            <StackPanel Grid.Row="2"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        Margin="0,14,0,0">
-
-                <Button Content="Обнови"
-                        Command="{Binding RefreshCommand}"
-                        Width="100"
-                        Height="36"
-                        Margin="0,0,10,0"/>
-
-                <Button Content="Редактирай"
-                        Command="{Binding EditExpenseCommand}"
-                        Width="120"
-                        Height="36"
-                        Margin="0,0,10,0"/>
-
-                <Button Content="Изтрий"
-                        Command="{Binding DeleteExpenseCommand}"
-                        Width="100"
-                        Height="36"/>
-
-            </StackPanel>
-
             <!-- Статус -->
-
-            <TextBlock Grid.Row="3"
+            <TextBlock Grid.Row="2"
                        Text="{Binding StatusMessage}"
                        Foreground="#718096"
                        FontSize="12"

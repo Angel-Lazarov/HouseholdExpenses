@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:HouseholdExpenses.Views.Controls"
         Title="{Binding Title}"
+        Icon="/Assets/Domashni_Razhodi.ico"
         Height="650"
         Width="1000"
         MinHeight="500"
@@ -14,12 +15,44 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- Горна навигация -->
         <controls:MainNavigation Grid.Row="0"/>
 
+        <!-- Основно съдържание -->
         <ContentControl Grid.Row="1"
-                Content="{Binding CurrentPage}"/>
+                        Content="{Binding CurrentPage}"/>
+
+        <!-- Долна статус линия -->
+        <Grid Grid.Row="2"
+              Margin="14,0,14,7">
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+
+                <TextBlock Text="Made by Ангел Лазаров"
+                           FontFamily="Segoe UI"
+                           FontSize="11"
+                           Foreground="#718096"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Text=" | "
+                           FontFamily="Segoe UI"
+                           FontSize="11"
+                           Foreground="#CBD5E0"
+                           VerticalAlignment="Center"/>
+
+                <TextBlock Text="{Binding CopyrightPeriod}"
+                           FontFamily="Segoe UI"
+                           FontSize="11"
+                           Foreground="#718096"
+                           VerticalAlignment="Center"/>
+
+            </StackPanel>
+        </Grid>
 
     </Grid>
 </Window>

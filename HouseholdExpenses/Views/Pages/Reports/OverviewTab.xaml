@@ -1,0 +1,104 @@
+﻿<UserControl x:Class="HouseholdExpenses.Views.Pages.Reports.OverviewTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:reports="clr-namespace:HouseholdExpenses.Views.Pages.Reports"
+             Background="Transparent">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Обобщени стойности -->
+        <UniformGrid Grid.Row="0"
+                     Columns="3"
+                     Margin="0,0,0,24">
+
+            <Border Background="#F4F6F9"
+                    CornerRadius="7"
+                    Padding="12,10"
+                    Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Общо разходи"
+                               Foreground="#718096"
+                               FontSize="13"/>
+
+                    <TextBlock Text="{Binding TotalExpenses, StringFormat={}{0:N2} €}"
+                               Foreground="#263449"
+                               FontSize="23"
+                               FontWeight="SemiBold"
+                               Margin="0,5,0,0"/>
+
+                    <TextBlock Text="100% от разходите"
+                               Foreground="#718096"
+                               FontSize="12"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#F4F6F9"
+                    CornerRadius="7"
+                    Padding="12,10"
+                    Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Text="Задължителни"
+                               Foreground="#718096"
+                               FontSize="13"/>
+
+                    <TextBlock Text="{Binding MandatoryExpenses, StringFormat={}{0:N2} €}"
+                               Foreground="#263449"
+                               FontSize="23"
+                               FontWeight="SemiBold"
+                               Margin="0,5,0,0"/>
+
+                    <TextBlock Text="{Binding MandatoryPercentage, StringFormat={}{0:N1}% от разходите}"
+                               Foreground="#718096"
+                               FontSize="12"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#F4F6F9"
+                    CornerRadius="7"
+                    Padding="12,10">
+                <StackPanel>
+                    <TextBlock Text="Допълнителни"
+                               Foreground="#718096"
+                               FontSize="13"/>
+
+                    <TextBlock Text="{Binding AdditionalExpenses, StringFormat={}{0:N2} €}"
+                               Foreground="#263449"
+                               FontSize="23"
+                               FontWeight="SemiBold"
+                               Margin="0,5,0,0"/>
+
+                    <TextBlock Text="{Binding AdditionalPercentage, StringFormat={}{0:N1}% от разходите}"
+                               Foreground="#718096"
+                               FontSize="12"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Диаграма по категории -->
+        <Border Grid.Row="1"
+                Background="#FFFFFF"
+                BorderBrush="#E5EAF0"
+                BorderThickness="1"
+                CornerRadius="7"
+                Padding="18">
+
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top"
+                           Text="Разходи по категории"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="#263449"
+                           Margin="0,0,0,12"/>
+
+                <reports:CategoryPieChart/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

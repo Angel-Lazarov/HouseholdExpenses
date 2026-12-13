@@ -69,7 +69,6 @@
                                FontWeight="SemiBold"
                                Foreground="#263449"/>
 
-                    <!-- Сравнение с предходния месец -->
                     <TextBlock Text="{Binding ComparisonText}"
                                Foreground="{Binding ComparisonColor}"
                                FontSize="13"
@@ -188,9 +187,23 @@
 
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Grid Margin="8,0"
-                                              Height="20"
+                                        <Grid Height="20"
                                               VerticalAlignment="Center">
+
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Setter Property="Margin" Value="0"/>
+
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}},
+                                                                                        Path=ComputedVerticalScrollBarVisibility}"
+                                                                     Value="Visible">
+                                                            <Setter Property="Margin"
+                                                                    Value="0,0,8,0"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
 
                                             <Border Background="#E8EDF2"
                                                     CornerRadius="4"

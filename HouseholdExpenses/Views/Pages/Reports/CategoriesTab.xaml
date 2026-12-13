@@ -34,16 +34,28 @@
 
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Grid Margin="8,0"
-                                  Height="20"
+                            <Grid Height="20"
                                   VerticalAlignment="Center">
 
-                                <!-- Фон на лентата -->
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Setter Property="Margin" Value="0"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}},
+                                                                            Path=ComputedVerticalScrollBarVisibility}"
+                                                         Value="Visible">
+                                                <Setter Property="Margin"
+                                                        Value="0,0,8,0"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+
                                 <Border Background="#E8EDF2"
                                         CornerRadius="4"
                                         ClipToBounds="True">
 
-                                    <!-- Запълване според процента -->
                                     <Grid>
                                         <ProgressBar Minimum="0"
                                                      Maximum="100"
@@ -56,7 +68,6 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- Процент върху лентата -->
                                 <TextBlock Text="{Binding Percentage,
                                                   StringFormat={}{0:N2}%}"
                                            HorizontalAlignment="Center"

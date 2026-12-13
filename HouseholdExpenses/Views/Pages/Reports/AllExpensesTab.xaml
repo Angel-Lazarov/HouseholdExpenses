@@ -173,8 +173,8 @@
 
                 <!-- Действия -->
                 <DataGridTemplateColumn Header="Действия"
-                                        Width="75"
-                                        MinWidth="75">
+                                        Width="95"
+                                        MinWidth="95">
 
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>

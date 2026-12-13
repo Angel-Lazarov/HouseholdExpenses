@@ -3,23 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="#F4F6F9">
 
-    <UserControl.Resources>
-
-        <Style x:Key="CellTextRight"
-               TargetType="{x:Type TextBlock}">
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#263449"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="TextAlignment" Value="Right"/>
-            <Setter Property="Padding" Value="10,0,10,0"/>
-            <Setter Property="Margin" Value="0"/>
-            <Setter Property="TextWrapping" Value="NoWrap"/>
-        </Style>
-
-    </UserControl.Resources>
-
     <Grid Margin="28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -108,7 +91,7 @@
                     <!-- Единична цена -->
                     <DataGridTextColumn Header="Ед. цена"
                                         Binding="{Binding Price, StringFormat={}{0:F2} €}"
-                                        ElementStyle="{StaticResource CellTextRight}"
+                                        ElementStyle="{StaticResource CellTextCentered}"
                                         Width="110"/>
 
                     <!-- Количество -->
@@ -120,13 +103,13 @@
                     <!-- Общо -->
                     <DataGridTextColumn Header="Общо"
                                         Binding="{Binding TotalAmount, StringFormat={}{0:F2} €}"
-                                        ElementStyle="{StaticResource CellTextRight}"
+                                        ElementStyle="{StaticResource CellTextCentered}"
                                         Width="120"/>
 
                     <!-- Действия -->
                     <DataGridTemplateColumn Header="Действия"
-                                            Width="75"
-                                            MinWidth="75">
+                                            Width="95"
+                                            MinWidth="95">
 
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -183,7 +166,6 @@
                     </DataGridTemplateColumn>
 
                 </DataGrid.Columns>
-
             </DataGrid>
 
             <!-- Статус -->

@@ -117,6 +117,12 @@
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
 
+    <!-- ФОН НА ЦЯЛАТА ОБЛАСТ НА ЗАГЛАВИЯТА -->
+
+    <Style TargetType="{x:Type DataGridColumnHeadersPresenter}">
+        <Setter Property="Background" Value="#F1F3F5"/>
+    </Style>
+
     <!-- ОСНОВЕН СТИЛ ЗА DATAGRID -->
 
     <Style x:Key="AppDataGridStyle"
@@ -125,7 +131,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Foreground" Value="#263449"/>
-        <Setter Property="Background" Value="White"/>
+        <Setter Property="Background" Value="#F1F3F5"/>
 
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="0"/>

@@ -22,6 +22,7 @@ namespace HouseholdExpenses.ViewModels
 		private readonly IServiceProvider _serviceProvider;
 
 		private List<Expense> _allExpenses = new();
+		private List<Expense> _filteredExpenses = new();
 
 		private DateTime? _fromDate;
 		private DateTime? _toDate;
@@ -34,15 +35,39 @@ namespace HouseholdExpenses.ViewModels
 
 		private string _statusMessage = string.Empty;
 
+		private Product? _selectedProduct;
+		private decimal _productTotalAmount;
+		private int _productTotalQuantity;
+
+		// Филтри във "Всички разходи"
+		private string _productSearchText = string.Empty;
+		private string _selectedExpenseCategory = "Всички категории";
+
+		private const string AllCategories = "Всички категории";
+
 		public string Title { get; } = "Справки";
 
 		public ObservableCollection<Expense> FilteredExpenses { get; }
+			= new();
+
+		// Самостоятелна колекция за таба "Всички разходи"
+		public ObservableCollection<Expense> AllExpensesFiltered { get; }
+			= new();
+
+		public ObservableCollection<string> ExpenseCategoryOptions { get; }
 			= new();
 
 		public ObservableCollection<CategoryExpenseSummary> CategorySummaries { get; }
 			= new();
 
 		public ObservableCollection<MonthlyExpenseSummary> MonthlySummaries { get; }
+			= new();
+
+		// Справка по продукт
+		public ObservableCollection<Product> ProductOptions { get; }
+			= new();
+
+		public ObservableCollection<Expense> ProductExpenses { get; }
 			= new();
 
 		public RelayCommand TodayCommand { get; }
@@ -54,6 +79,8 @@ namespace HouseholdExpenses.ViewModels
 
 		public RelayCommand EditCommand { get; }
 		public RelayCommand DeleteCommand { get; }
+
+		public RelayCommand ClearExpenseFiltersCommand { get; }
 
 		public DateTime? FromDate
 		{
@@ -159,6 +186,80 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
+		// Филтър по име на продукт
+		public string ProductSearchText
+		{
+			get => _productSearchText;
+			set
+			{
+				if (_productSearchText != value)
+				{
+					_productSearchText = value;
+					OnPropertyChanged();
+
+					ApplyExpenseFilters();
+				}
+			}
+		}
+
+		// Филтър по категория
+		public string SelectedExpenseCategory
+		{
+			get => _selectedExpenseCategory;
+			set
+			{
+				if (_selectedExpenseCategory != value)
+				{
+					_selectedExpenseCategory = value;
+					OnPropertyChanged();
+
+					ApplyExpenseFilters();
+				}
+			}
+		}
+
+		// Избран продукт в справката по продукт
+		public Product? SelectedProduct
+		{
+			get => _selectedProduct;
+			set
+			{
+				if (_selectedProduct?.Id != value?.Id)
+				{
+					_selectedProduct = value;
+					OnPropertyChanged();
+
+					UpdateProductReport();
+				}
+			}
+		}
+
+		public decimal ProductTotalAmount
+		{
+			get => _productTotalAmount;
+			private set
+			{
+				if (_productTotalAmount != value)
+				{
+					_productTotalAmount = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
+		public int ProductTotalQuantity
+		{
+			get => _productTotalQuantity;
+			private set
+			{
+				if (_productTotalQuantity != value)
+				{
+					_productTotalQuantity = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
 		public ReportsViewModel(
 			ExpenseService expenseService,
 			IServiceProvider serviceProvider)
@@ -181,6 +282,11 @@ namespace HouseholdExpenses.ViewModels
 				async parameter => await DeleteExpenseAsync(parameter),
 				parameter => parameter is Expense);
 
+			ClearExpenseFiltersCommand =
+				new RelayCommand(ClearExpenseFilters);
+
+			ExpenseCategoryOptions.Add(AllCategories);
+
 			SetThisMonth();
 		}
 
@@ -198,6 +304,8 @@ namespace HouseholdExpenses.ViewModels
 			{
 				_allExpenses = await _expenseService.GetAllAsync();
 
+				UpdateProductOptions();
+
 				ApplyFilter();
 			}
 			catch (Exception ex)
@@ -205,6 +313,119 @@ namespace HouseholdExpenses.ViewModels
 				StatusMessage =
 					$"Грешка при зареждане на справките: {ex.Message}";
 			}
+		}
+
+		private void UpdateProductOptions()
+		{
+			int? selectedProductId = SelectedProduct?.Id;
+
+			var products = _allExpenses
+				.Where(e => e.Product != null)
+				.GroupBy(e => e.ProductId)
+				.Select(group => group.First().Product)
+				.OrderBy(p => p.Name)
+				.ToList();
+
+			ProductOptions.Clear();
+
+			foreach (var product in products)
+				ProductOptions.Add(product);
+
+			if (selectedProductId.HasValue)
+			{
+				SelectedProduct = ProductOptions
+					.FirstOrDefault(p => p.Id == selectedProductId.Value);
+			}
+		}
+
+		private void UpdateProductReport()
+		{
+			ProductExpenses.Clear();
+
+			if (SelectedProduct == null)
+			{
+				ProductTotalAmount = 0;
+				ProductTotalQuantity = 0;
+				return;
+			}
+
+			var expenses = _filteredExpenses
+				.Where(e => e.ProductId == SelectedProduct.Id)
+				.OrderByDescending(e => e.PurchaseDate)
+				.ToList();
+
+			ProductTotalAmount =
+				expenses.Sum(e => e.TotalAmount);
+
+			ProductTotalQuantity =
+				expenses.Sum(e => e.Quantity);
+
+			foreach (var expense in expenses)
+				ProductExpenses.Add(expense);
+		}
+
+		// Обновяване на наличните категории за избрания период
+		private void UpdateExpenseCategoryOptions()
+		{
+			string previousCategory = SelectedExpenseCategory;
+
+			var categories = _filteredExpenses
+				.Where(e => e.Product?.Category != null)
+				.Select(e => e.Product.Category.Name)
+				.Distinct()
+				.OrderBy(name => name)
+				.ToList();
+
+			ExpenseCategoryOptions.Clear();
+			ExpenseCategoryOptions.Add(AllCategories);
+
+			foreach (var category in categories)
+				ExpenseCategoryOptions.Add(category);
+
+			if (categories.Contains(previousCategory))
+			{
+				_selectedExpenseCategory = previousCategory;
+			}
+			else
+			{
+				_selectedExpenseCategory = AllCategories;
+			}
+
+			OnPropertyChanged(nameof(SelectedExpenseCategory));
+		}
+
+		// Прилагане само върху таблицата "Всички разходи"
+		private void ApplyExpenseFilters()
+		{
+			AllExpensesFiltered.Clear();
+
+			IEnumerable<Expense> expenses = _filteredExpenses;
+
+			if (!string.IsNullOrWhiteSpace(ProductSearchText))
+			{
+				string searchText = ProductSearchText.Trim();
+
+				expenses = expenses.Where(e =>
+					e.Product.Name.Contains(
+						searchText,
+						StringComparison.OrdinalIgnoreCase));
+			}
+
+			if (!string.IsNullOrWhiteSpace(SelectedExpenseCategory) &&
+				SelectedExpenseCategory != AllCategories)
+			{
+				expenses = expenses.Where(e =>
+					e.Product.Category.Name == SelectedExpenseCategory);
+			}
+
+			foreach (var expense in expenses)
+				AllExpensesFiltered.Add(expense);
+		}
+
+		private void ClearExpenseFilters()
+		{
+			ProductSearchText = string.Empty;
+			SelectedExpenseCategory = AllCategories;
 		}
 
 		private void SetToday()
@@ -302,10 +523,16 @@ namespace HouseholdExpenses.ViewModels
 					e.PurchaseDate <= endDate)
 				.ToList();
 
+			_filteredExpenses = filtered;
+
 			FilteredExpenses.Clear();
 
 			foreach (var expense in filtered)
 				FilteredExpenses.Add(expense);
+
+			// Обновяване на филтрите за "Всички разходи"
+			UpdateExpenseCategoryOptions();
+			ApplyExpenseFilters();
 
 			TotalExpenses =
 				filtered.Sum(e => e.TotalAmount);
@@ -334,6 +561,8 @@ namespace HouseholdExpenses.ViewModels
 
 			UpdateCategorySummaries(filtered);
 			UpdateMonthlySummaries(filtered, startDate, endDate);
+
+			UpdateProductReport();
 
 			StatusMessage = string.Empty;
 		}

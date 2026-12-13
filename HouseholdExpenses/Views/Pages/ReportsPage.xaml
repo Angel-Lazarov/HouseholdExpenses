@@ -194,6 +194,11 @@
                     <reports:CategoriesTab/>
                 </TabItem>
 
+                <!-- ПО ПРОДУКТ -->
+                <TabItem Header="По продукт">
+                    <reports:ProductTab/>
+                </TabItem>
+
                 <!-- ДИНАМИКА -->
                 <TabItem Header="Динамика">
                     <reports:DynamicsTab/>

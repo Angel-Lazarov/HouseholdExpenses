@@ -4,7 +4,78 @@
              Background="Transparent">
 
     <Grid Margin="10">
-        <DataGrid ItemsSource="{Binding FilteredExpenses}"
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Филтри -->
+        <Grid Grid.Row="0"
+              Margin="0,0,0,10">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="210"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Търсене по продукт -->
+            <StackPanel Grid.Column="0"
+                        Margin="0,0,12,0">
+
+                <TextBlock Text="Продукт"
+                           FontSize="12"
+                           Foreground="#64748B"
+                           Margin="2,0,0,4"/>
+
+                <TextBox Text="{Binding ProductSearchText,
+                                        UpdateSourceTrigger=PropertyChanged}"
+                         Height="34"
+                         Padding="8,4"
+                         VerticalContentAlignment="Center"
+                         FontSize="13"
+                         ToolTip="Търсене по име на продукт"/>
+            </StackPanel>
+
+            <!-- Филтър по категория -->
+            <StackPanel Grid.Column="1"
+                        Margin="0,0,12,0">
+
+                <TextBlock Text="Категория"
+                           FontSize="12"
+                           Foreground="#64748B"
+                           Margin="2,0,0,4"/>
+
+                <ComboBox ItemsSource="{Binding ExpenseCategoryOptions}"
+                          SelectedItem="{Binding SelectedExpenseCategory,
+                                                 UpdateSourceTrigger=PropertyChanged}"
+                          Height="34"
+                          Padding="6,3"
+                          FontSize="13"
+                          VerticalContentAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Изчистване -->
+            <Button Grid.Column="2"
+                    Content="Изчисти"
+                    Command="{Binding ClearExpenseFiltersCommand}"
+                    Height="34"
+                    MinWidth="85"
+                    Padding="12,0"
+                    Margin="0,19,0,0"
+                    VerticalAlignment="Top"
+                    Background="#EAF0F7"
+                    Foreground="#263449"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    ToolTip="Изчисти филтрите"/>
+
+        </Grid>
+
+        <!-- Таблица с разходите -->
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding AllExpensesFiltered}"
                   Style="{StaticResource AppDataGridStyle}"
                   IsReadOnly="True"
                   AutoGenerateColumns="False"
@@ -26,7 +97,7 @@
                                               StringFormat={}{0:dd.MM.yyyy}}"
                                     ElementStyle="{StaticResource CellTextCentered}"/>
 
-                <!-- Продукт - използва цялото останало пространство -->
+                <!-- Продукт -->
                 <DataGridTextColumn Header="Продукт"
                                     Width="*"
                                     MinWidth="150"

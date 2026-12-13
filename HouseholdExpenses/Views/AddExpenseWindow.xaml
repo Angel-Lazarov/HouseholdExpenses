@@ -10,15 +10,6 @@
         Background="#F4F6F9">
 
     <Window.Resources>
-        <Style x:Key="ExpenseTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="Padding" Value="10,0"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#CBD2DC"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
 
         <Style x:Key="ExpenseLabelStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="14"/>
@@ -26,6 +17,117 @@
             <Setter Property="Foreground" Value="#263449"/>
             <Setter Property="Margin" Value="0,0,0,7"/>
         </Style>
+
+        <!-- Поле за продукт - заоблени само леви ъгли -->
+        <Style x:Key="ProductTextBoxStyle"
+               TargetType="{x:Type TextBox}"
+               BasedOn="{StaticResource {x:Type TextBox}}">
+
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="BorderThickness" Value="1,1,0,1"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="InputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8,0,0,8"
+                                SnapsToDevicePixels="True">
+
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Stretch"
+                                          Focusable="False"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="InputBorder"
+                                        Property="BorderBrush"
+                                        Value="#3984D6"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="InputBorder"
+                                        Property="Background"
+                                        Value="#E9EDF2"/>
+                                <Setter TargetName="InputBorder"
+                                        Property="BorderBrush"
+                                        Value="#D5D9E0"/>
+                            </Trigger>
+
+                            <Trigger Property="Validation.HasError" Value="True">
+                                <Setter TargetName="InputBorder"
+                                        Property="BorderBrush"
+                                        Value="#D32F2F"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стрелка - заоблени само десни ъгли -->
+        <Style x:Key="ProductDropdownButtonStyle"
+               TargetType="{x:Type Button}">
+
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#263449"/>
+            <Setter Property="BorderBrush" Value="#CBD2DC"/>
+            <Setter Property="BorderThickness" Value="1,1,1,1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="0,8,8,0"
+                                SnapsToDevicePixels="True">
+
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderBrush"
+                                        Value="#8AA8CC"/>
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#F7F9FC"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.85"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Window.Resources>
 
     <Grid Margin="24">
@@ -47,18 +149,15 @@
 
                 <TextBox x:Name="ProductTextBox"
                          Grid.Column="0"
-                         Style="{StaticResource ExpenseTextBoxStyle}"
+                         Style="{StaticResource ProductTextBoxStyle}"
+                         Background="White"
                          Text="{Binding ProductSearchText, UpdateSourceTrigger=PropertyChanged}"
                          TextChanged="ProductTextBox_TextChanged"
-                         KeyDown="ProductTextBox_KeyDown"
-                         BorderThickness="1,1,0,1"/>
+                         KeyDown="ProductTextBox_KeyDown"/>
 
                 <Button Grid.Column="1"
                         Content="▼"
-                        FontSize="13"
-                        Foreground="#263449"
-                        Background="White"
-                        BorderBrush="#CBD2DC"
+                        Style="{StaticResource ProductDropdownButtonStyle}"
                         BorderThickness="0,1,1,1"
                         Click="ProductDropdownButton_Click"
                         Focusable="False"/>
@@ -91,7 +190,6 @@
                        Style="{StaticResource ExpenseLabelStyle}"/>
 
             <TextBox Text="{Binding CategoryName, Mode=OneWay}"
-                     Style="{StaticResource ExpenseTextBoxStyle}"
                      IsReadOnly="True"
                      Background="#E9EDF2"
                      Margin="0,0,0,18"/>
@@ -101,16 +199,12 @@
 
             <DatePicker SelectedDate="{Binding PurchaseDate, Mode=TwoWay}"
                         DisplayDateEnd="{Binding MaxPurchaseDate, Mode=OneWay}"
-                        Height="42"
-                        FontSize="15"
-                        VerticalContentAlignment="Center"
                         Margin="0,0,0,18"/>
 
             <TextBlock Text="{Binding PriceLabel}"
                        Style="{StaticResource ExpenseLabelStyle}"/>
 
             <TextBox Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource ExpenseTextBoxStyle}"
                      IsEnabled="{Binding IsPriceEditable}"
                      Margin="0,0,0,18"/>
 
@@ -118,7 +212,6 @@
                        Style="{StaticResource ExpenseLabelStyle}"/>
 
             <TextBox Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
-                     Style="{StaticResource ExpenseTextBoxStyle}"
                      IsEnabled="{Binding IsQuantityEditable}"
                      Margin="0,0,0,18"/>
 
@@ -131,6 +224,7 @@
             <TextBlock Text="{Binding ErrorMessage}"
                        Foreground="#D32F2F"
                        TextWrapping="Wrap"/>
+
         </StackPanel>
 
         <StackPanel Grid.Row="1"
@@ -148,6 +242,7 @@
                     Command="{Binding SaveCommand}"
                     Width="145"
                     Height="40"/>
+
         </StackPanel>
     </Grid>
 </Window>

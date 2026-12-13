@@ -3,11 +3,83 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{Binding WindowTitle}"
         Height="490"
-        Width="440"
+        Width="480"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Background="#F4F6F9">
+
+    <Window.Resources>
+
+        <Style x:Key="ExpenseLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#263449"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+        </Style>
+
+        <Style x:Key="CategoryDropdownButtonStyle"
+               TargetType="{x:Type Button}"
+               BasedOn="{StaticResource {x:Type Button}}">
+
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#263449"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="0,7,7,0"
+                                SnapsToDevicePixels="True">
+
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#F7F9FC"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.85"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Локално подравняване на текста в ComboBox -->
+        <DataTemplate x:Key="CenteredComboBoxItemTemplate">
+            <Grid Height="34">
+                <TextBlock Text="{Binding Label}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Left"
+                           TextAlignment="Left"/>
+            </Grid>
+        </DataTemplate>
+
+    </Window.Resources>
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -18,95 +90,93 @@
         <StackPanel Grid.Row="0">
 
             <TextBlock Text="Име на продукта"
-                       FontWeight="SemiBold"
-                       Foreground="#263449"
-                       Margin="0,0,0,7"/>
+                       Style="{StaticResource ExpenseLabelStyle}"/>
 
             <TextBox Text="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}"
-                     Height="36"
-                     Padding="8,0"
-                     VerticalContentAlignment="Center"
                      Margin="0,0,0,18"/>
 
             <TextBlock Text="Категория"
-                       FontWeight="SemiBold"
-                       Foreground="#263449"
-                       Margin="0,0,0,7"/>
+                       Style="{StaticResource ExpenseLabelStyle}"/>
 
-            <Grid Margin="0,0,0,18">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="42"/>
-                </Grid.ColumnDefinitions>
+            <Border Height="34"
+                    Margin="0,0,0,18"
+                    Background="White"
+                    BorderBrush="#CBD2DC"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    ClipToBounds="True">
 
-                <TextBox x:Name="CategoryTextBox"
-                         Grid.Column="0"
-                         Height="42"
-                         FontSize="16"
-                         Padding="10,0"
-                         VerticalContentAlignment="Center"
-                         Background="White"
-                         BorderBrush="#CBD2DC"
-                         BorderThickness="1,1,0,1"
-                         Text="{Binding CategorySearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="40"/>
+                    </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="1"
-                        Content="▼"
-                        FontSize="13"
-                        Foreground="#263449"
-                        Background="White"
-                        BorderBrush="#CBD2DC"
-                        BorderThickness="0,1,1,1"
-                        Click="CategoryDropdownButton_Click"
-                        Focusable="False"/>
+                    <!-- Използва глобалния TextBox шаблон -->
+                    <TextBox x:Name="CategoryTextBox"
+                             Grid.Column="0"
+                             Height="34"
+                             Padding="6,0"
+                             VerticalContentAlignment="Center"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Text="{Binding CategorySearchText, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <Popup x:Name="CategorySuggestionsPopup"
-                       PlacementTarget="{Binding ElementName=CategoryTextBox}"
-                       Placement="Bottom"
-                       IsOpen="{Binding IsCategoryPopupOpen, Mode=TwoWay}"
-                       StaysOpen="False"
-                       AllowsTransparency="True"
-                       PopupAnimation="Fade">
+                    <Button Grid.Column="1"
+                            Content="▼"
+                            Style="{StaticResource CategoryDropdownButtonStyle}"
+                            Click="CategoryDropdownButton_Click"
+                            Focusable="False"/>
 
-                    <Border Background="White"
-                            BorderBrush="#CBD2DC"
-                            BorderThickness="1"
-                            Width="{Binding ActualWidth, ElementName=CategoryTextBox}"
-                            MaxHeight="240">
+                    <Popup x:Name="CategorySuggestionsPopup"
+                           PlacementTarget="{Binding ElementName=CategoryTextBox}"
+                           Placement="Bottom"
+                           IsOpen="{Binding IsCategoryPopupOpen, Mode=TwoWay}"
+                           StaysOpen="False"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade">
 
-                        <ListBox ItemsSource="{Binding CategorySuggestions}"
-                                 SelectedItem="{Binding SelectedCategorySuggestion, Mode=TwoWay}"
-                                 DisplayMemberPath="DisplayText"
-                                 FontSize="15"
-                                 BorderThickness="0"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"/>
-                    </Border>
-                </Popup>
-            </Grid>
+                        <Border Background="White"
+                                BorderBrush="#CBD2DC"
+                                BorderThickness="1"
+                                Width="{Binding ActualWidth, ElementName=CategoryTextBox}"
+                                MaxHeight="240">
+
+                            <ListBox ItemsSource="{Binding CategorySuggestions}"
+                                     SelectedItem="{Binding SelectedCategorySuggestion, Mode=TwoWay}"
+                                     DisplayMemberPath="DisplayText"
+                                     FontSize="15"
+                                     BorderThickness="0"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                        </Border>
+                    </Popup>
+
+                </Grid>
+            </Border>
 
             <TextBlock Text="Тип разход"
-                       FontWeight="SemiBold"
-                       Foreground="#263449"
-                       Margin="0,0,0,7"/>
+                       Style="{StaticResource ExpenseLabelStyle}"/>
 
             <ComboBox ItemsSource="{Binding ExpenseTypeOptions}"
                       SelectedValue="{Binding ExpenseType}"
                       SelectedValuePath="Value"
-                      DisplayMemberPath="Label"
-                      Height="36"
+                      ItemTemplate="{StaticResource CenteredComboBoxItemTemplate}"
+                      Height="34"
+                      MinHeight="34"
+                      Padding="6,0"
                       VerticalContentAlignment="Center"
                       Margin="0,0,0,18"/>
 
             <TextBlock Text="Начин на ценообразуване"
-                       FontWeight="SemiBold"
-                       Foreground="#263449"
-                       Margin="0,0,0,7"/>
+                       Style="{StaticResource ExpenseLabelStyle}"/>
 
             <ComboBox ItemsSource="{Binding PricingTypeOptions}"
                       SelectedValue="{Binding PricingType}"
                       SelectedValuePath="Value"
-                      DisplayMemberPath="Label"
-                      Height="36"
+                      ItemTemplate="{StaticResource CenteredComboBoxItemTemplate}"
+                      Height="34"
+                      MinHeight="34"
+                      Padding="6,0"
                       VerticalContentAlignment="Center"
                       Margin="0,0,0,18"/>
 
@@ -124,13 +194,13 @@
             <Button Content="Отказ"
                     Command="{Binding CancelCommand}"
                     Width="105"
-                    Height="38"
+                    Height="40"
                     Margin="0,0,10,0"/>
 
             <Button Content="{Binding SaveButtonText}"
                     Command="{Binding SaveCommand}"
                     Width="145"
-                    Height="38"/>
+                    Height="40"/>
 
         </StackPanel>
     </Grid>

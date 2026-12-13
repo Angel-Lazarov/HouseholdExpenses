@@ -12,11 +12,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Заглавие и бутон -->
-
-        <DockPanel Grid.Row="0"
-                   Margin="0,0,0,20">
-
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
             <Button Content="+ Добави категория"
                     Command="{Binding AddCommand}"
                     Width="165"
@@ -29,14 +25,9 @@
                        FontWeight="SemiBold"
                        Foreground="#263449"
                        VerticalAlignment="Center"/>
-
         </DockPanel>
 
-        <!-- Търсене -->
-
-        <Grid Grid.Row="1"
-              Margin="0,0,0,14">
-
+        <Grid Grid.Row="1" Margin="0,0,0,14">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -55,10 +46,7 @@
                        Foreground="#718096"
                        VerticalAlignment="Center"
                        Margin="16,0,0,0"/>
-
         </Grid>
-
-        <!-- Таблица -->
 
         <DataGrid Grid.Row="2"
                   Style="{StaticResource AppDataGridStyle}"
@@ -71,44 +59,45 @@
                   SelectionMode="Single">
 
             <DataGrid.Columns>
-
                 <DataGridTextColumn Header="Категория"
                                     Binding="{Binding Name}"
                                     Width="*"
                                     ElementStyle="{StaticResource CellTextLeft}"/>
 
                 <DataGridTemplateColumn Header="Действия"
-                                        Width="130">
+                                        Width="95"
+                                        MinWidth="95">
 
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-
-                            <Button Content="Редактирай"
-                                    Width="100"
-                                    Height="22"
-                                    FontSize="11"
-                                    Command="{Binding DataContext.EditCommand,
-                                        RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                            <Button Command="{Binding DataContext.EditCommand,
+                                        RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
                                     CommandParameter="{Binding}"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"/>
+                                    ToolTip="Редактирай категория"
+                                    Width="25"
+                                    Height="23"
+                                    Padding="0"
+                                    Background="#EAF0F7"
+                                    Foreground="#263449"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Center">
 
+                                <TextBlock Text="✎"
+                                           FontSize="14"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Button>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
-
                 </DataGridTemplateColumn>
-
             </DataGrid.Columns>
-
         </DataGrid>
-
-        <!-- Съобщение за статус -->
 
         <TextBlock Grid.Row="3"
                    Text="{Binding StatusMessage}"
                    Foreground="#718096"
                    FontSize="12"
                    Margin="0,10,0,0"/>
-
     </Grid>
 </UserControl>

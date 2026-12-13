@@ -39,9 +39,12 @@ namespace HouseholdExpenses.ViewModels
 		private decimal _productTotalAmount;
 		private int _productTotalQuantity;
 
-		// Филтри във "Всички разходи"
 		private string _productSearchText = string.Empty;
 		private string _selectedExpenseCategory = "Всички категории";
+
+		private bool _isDynamicsSingleDay;
+		private string _dynamicsPeriodLabel = string.Empty;
+		private int _dynamicsColumnCount = 1;
 
 		private const string AllCategories = "Всички категории";
 
@@ -50,7 +53,6 @@ namespace HouseholdExpenses.ViewModels
 		public ObservableCollection<Expense> FilteredExpenses { get; }
 			= new();
 
-		// Самостоятелна колекция за таба "Всички разходи"
 		public ObservableCollection<Expense> AllExpensesFiltered { get; }
 			= new();
 
@@ -62,6 +64,48 @@ namespace HouseholdExpenses.ViewModels
 
 		public ObservableCollection<MonthlyExpenseSummary> MonthlySummaries { get; }
 			= new();
+
+		public ObservableCollection<DynamicsExpenseSummary> DynamicsSummaries { get; }
+			= new();
+
+		public bool IsDynamicsSingleDay
+		{
+			get => _isDynamicsSingleDay;
+			private set
+			{
+				if (_isDynamicsSingleDay != value)
+				{
+					_isDynamicsSingleDay = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
+		public string DynamicsPeriodLabel
+		{
+			get => _dynamicsPeriodLabel;
+			private set
+			{
+				if (_dynamicsPeriodLabel != value)
+				{
+					_dynamicsPeriodLabel = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
+		public int DynamicsColumnCount
+		{
+			get => _dynamicsColumnCount;
+			private set
+			{
+				if (_dynamicsColumnCount != value)
+				{
+					_dynamicsColumnCount = value;
+					OnPropertyChanged();
+				}
+			}
+		}
 
 		// Справка по продукт
 		public ObservableCollection<Product> ProductOptions { get; }
@@ -186,7 +230,6 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
-		// Филтър по име на продукт
 		public string ProductSearchText
 		{
 			get => _productSearchText;
@@ -202,7 +245,6 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
-		// Филтър по категория
 		public string SelectedExpenseCategory
 		{
 			get => _selectedExpenseCategory;
@@ -218,7 +260,6 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
-		// Избран продукт в справката по продукт
 		public Product? SelectedProduct
 		{
 			get => _selectedProduct;
@@ -364,7 +405,6 @@ namespace HouseholdExpenses.ViewModels
 				ProductExpenses.Add(expense);
 		}
 
-		// Обновяване на наличните категории за избрания период
 		private void UpdateExpenseCategoryOptions()
 		{
 			string previousCategory = SelectedExpenseCategory;
@@ -394,7 +434,6 @@ namespace HouseholdExpenses.ViewModels
 			OnPropertyChanged(nameof(SelectedExpenseCategory));
 		}
 
-		// Прилагане само върху таблицата "Всички разходи"
 		private void ApplyExpenseFilters()
 		{
 			AllExpensesFiltered.Clear();
@@ -530,7 +569,6 @@ namespace HouseholdExpenses.ViewModels
 			foreach (var expense in filtered)
 				FilteredExpenses.Add(expense);
 
-			// Обновяване на филтрите за "Всички разходи"
 			UpdateExpenseCategoryOptions();
 			ApplyExpenseFilters();
 
@@ -561,10 +599,175 @@ namespace HouseholdExpenses.ViewModels
 
 			UpdateCategorySummaries(filtered);
 			UpdateMonthlySummaries(filtered, startDate, endDate);
+			UpdateDynamicsSummaries(filtered, startDate, endDate);
 
 			UpdateProductReport();
 
 			StatusMessage = string.Empty;
+		}
+
+		// Адаптивна динамика според избрания период
+		private void UpdateDynamicsSummaries(
+			List<Expense> expenses,
+			DateOnly startDate,
+			DateOnly endDate)
+		{
+			DynamicsSummaries.Clear();
+
+			CultureInfo culture =
+				CultureInfo.GetCultureInfo("bg-BG");
+
+			// Надпис за избрания период
+			string startLabel = startDate.ToDateTime(TimeOnly.MinValue)
+				.ToString("d MMMM yyyy 'г.'", culture);
+
+			string endLabel = endDate.ToDateTime(TimeOnly.MinValue)
+				.ToString("d MMMM yyyy 'г.'", culture);
+
+			DynamicsPeriodLabel = startDate == endDate
+				? $"Период: {startLabel}"
+				: $"Период: {startLabel} – {endLabel}";
+
+			IsDynamicsSingleDay = startDate == endDate;
+
+			if (IsDynamicsSingleDay)
+			{
+				DynamicsColumnCount = 1;
+				return;
+			}
+
+			var data = new List<DynamicsExpenseSummary>();
+
+			bool useDailyGrouping =
+				(endDate.DayNumber - startDate.DayNumber + 1) <= 31;
+
+			if (useDailyGrouping)
+			{
+				var dailyTotals = expenses
+					.GroupBy(e => e.PurchaseDate)
+					.ToDictionary(
+						group => group.Key,
+						group => new
+						{
+							Total = group.Sum(e => e.TotalAmount),
+
+							Mandatory = group
+								.Where(e => e.Product.ExpenseType == ExpenseType.Mandatory)
+								.Sum(e => e.TotalAmount),
+
+							Additional = group
+								.Where(e => e.Product.ExpenseType == ExpenseType.Additional)
+								.Sum(e => e.TotalAmount)
+						});
+
+				for (DateOnly date = startDate;
+					 date <= endDate;
+					 date = date.AddDays(1))
+				{
+					decimal total = 0;
+					decimal mandatory = 0;
+					decimal additional = 0;
+
+					if (dailyTotals.TryGetValue(date, out var values))
+					{
+						total = values.Total;
+						mandatory = values.Mandatory;
+						additional = values.Additional;
+					}
+
+					data.Add(new DynamicsExpenseSummary
+					{
+						PeriodLabel = date.ToString("dd MMM", culture),
+						TotalAmount = total,
+						MandatoryAmount = mandatory,
+						AdditionalAmount = additional
+					});
+				}
+			}
+			else
+			{
+				DateTime currentMonth = new DateTime(
+					startDate.Year,
+					startDate.Month,
+					1);
+
+				DateTime lastMonth = new DateTime(
+					endDate.Year,
+					endDate.Month,
+					1);
+
+				var monthlyTotals = expenses
+					.GroupBy(e => new
+					{
+						e.PurchaseDate.Year,
+						e.PurchaseDate.Month
+					})
+					.ToDictionary(
+						group => (group.Key.Year, group.Key.Month),
+						group => new
+						{
+							Total = group.Sum(e => e.TotalAmount),
+
+							Mandatory = group
+								.Where(e => e.Product.ExpenseType == ExpenseType.Mandatory)
+								.Sum(e => e.TotalAmount),
+
+							Additional = group
+								.Where(e => e.Product.ExpenseType == ExpenseType.Additional)
+								.Sum(e => e.TotalAmount)
+						});
+
+				while (currentMonth <= lastMonth)
+				{
+					decimal total = 0;
+					decimal mandatory = 0;
+					decimal additional = 0;
+
+					if (monthlyTotals.TryGetValue(
+						(currentMonth.Year, currentMonth.Month),
+						out var values))
+					{
+						total = values.Total;
+						mandatory = values.Mandatory;
+						additional = values.Additional;
+					}
+
+					data.Add(new DynamicsExpenseSummary
+					{
+						PeriodLabel = currentMonth.ToString("MMM yyyy", culture),
+						TotalAmount = total,
+						MandatoryAmount = mandatory,
+						AdditionalAmount = additional
+					});
+
+					currentMonth = currentMonth.AddMonths(1);
+				}
+			}
+
+			DynamicsColumnCount = Math.Max(1, data.Count);
+
+			decimal maxAmount = data.Count == 0
+				? 0
+				: data.Max(x => x.TotalAmount);
+
+			const double maxBarHeight = 250;
+
+			foreach (var item in data)
+			{
+				if (maxAmount > 0)
+				{
+					item.TotalBarHeight =
+						(double)(item.TotalAmount / maxAmount) * maxBarHeight;
+
+					item.MandatoryBarHeight =
+						(double)(item.MandatoryAmount / maxAmount) * maxBarHeight;
+
+					item.AdditionalBarHeight =
+						(double)(item.AdditionalAmount / maxAmount) * maxBarHeight;
+				}
+
+				DynamicsSummaries.Add(item);
+			}
 		}
 
 		private async Task EditExpenseAsync(object? parameter)

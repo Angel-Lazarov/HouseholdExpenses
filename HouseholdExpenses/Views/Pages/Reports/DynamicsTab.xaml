@@ -35,7 +35,6 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Общо -->
             <Border Grid.Column="0"
                     Background="#E8F5F0"
                     CornerRadius="8"
@@ -48,8 +47,7 @@
                                Foreground="#269B72"
                                HorizontalAlignment="Center"/>
 
-                    <TextBlock Text="{Binding TotalExpenses,
-                                      StringFormat={}{0:N2} €}"
+                    <TextBlock Text="{Binding TotalExpenses, StringFormat={}{0:N2} €}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="#269B72"
@@ -58,7 +56,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Задължителни -->
             <Border Grid.Column="1"
                     Background="#EAF2FB"
                     CornerRadius="8"
@@ -71,8 +68,7 @@
                                Foreground="#3984D6"
                                HorizontalAlignment="Center"/>
 
-                    <TextBlock Text="{Binding MandatoryExpenses,
-                                      StringFormat={}{0:N2} €}"
+                    <TextBlock Text="{Binding MandatoryExpenses, StringFormat={}{0:N2} €}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="#3984D6"
@@ -81,7 +77,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Допълнителни -->
             <Border Grid.Column="2"
                     Background="#FBF1E2"
                     CornerRadius="8"
@@ -94,8 +89,7 @@
                                Foreground="#E5A13A"
                                HorizontalAlignment="Center"/>
 
-                    <TextBlock Text="{Binding AdditionalExpenses,
-                                      StringFormat={}{0:N2} €}"
+                    <TextBlock Text="{Binding AdditionalExpenses, StringFormat={}{0:N2} €}"
                                FontSize="22"
                                FontWeight="SemiBold"
                                Foreground="#E5A13A"
@@ -107,13 +101,15 @@
         </Grid>
 
         <!-- Графика за повече от един ден -->
-        <ScrollViewer x:Name="DynamicsScrollViewer"
-                      Grid.Row="1"
-                      HorizontalScrollBarVisibility="Auto"
-                      VerticalScrollBarVisibility="Disabled">
+        <Grid Grid.Row="1">
 
-            <ScrollViewer.Style>
-                <Style TargetType="ScrollViewer">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid.Style>
+                <Style TargetType="Grid">
                     <Setter Property="Visibility" Value="Visible"/>
 
                     <Style.Triggers>
@@ -123,115 +119,178 @@
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
-            </ScrollViewer.Style>
+            </Grid.Style>
 
-            <ItemsControl x:Name="DynamicsItemsControl"
-                          ItemsSource="{Binding DynamicsSummaries}"
-                          MinHeight="350">
+            <!-- Легенда -->
+            <StackPanel Grid.Row="0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,15">
 
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <primitives:UniformGrid
-                            Columns="{Binding DynamicsColumnCount}"
-                            VerticalAlignment="Bottom"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,20,0">
+                    <Rectangle Width="11"
+                               Height="11"
+                               RadiusX="2"
+                               RadiusY="2"
+                               Fill="#269B72"
+                               Margin="0,0,6,0"/>
+                    <TextBlock Text="Общо"
+                               FontSize="12"
+                               Foreground="#263449"/>
+                </StackPanel>
 
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,20,0">
+                    <Rectangle Width="11"
+                               Height="11"
+                               RadiusX="2"
+                               RadiusY="2"
+                               Fill="#3984D6"
+                               Margin="0,0,6,0"/>
+                    <TextBlock Text="Задължителни"
+                               FontSize="12"
+                               Foreground="#263449"/>
+                </StackPanel>
 
-                        <Grid Height="350"
-                              Margin="1,0">
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Rectangle Width="11"
+                               Height="11"
+                               RadiusX="2"
+                               RadiusY="2"
+                               Fill="#E5A13A"
+                               Margin="0,0,6,0"/>
+                    <TextBlock Text="Допълнителни"
+                               FontSize="12"
+                               Foreground="#263449"/>
+                </StackPanel>
 
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="35"/>
-                            </Grid.RowDefinitions>
+            </StackPanel>
 
-                            <!-- Три долепени колони -->
-                            <Grid Grid.Row="0"
-                                  VerticalAlignment="Bottom"
-                                  Height="300">
+            <!-- Превъртаща се графика -->
+            <ScrollViewer x:Name="DynamicsScrollViewer"
+                          Grid.Row="1"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
 
-                                <StackPanel Orientation="Horizontal"
-                                            VerticalAlignment="Bottom"
-                                            HorizontalAlignment="Center"
-                                            Height="300">
+                <ItemsControl x:Name="DynamicsItemsControl"
+                              ItemsSource="{Binding DynamicsSummaries}"
+                              MinHeight="350">
 
-                                    <!-- Общо -->
-                                    <StackPanel Width="13"
-                                                VerticalAlignment="Bottom"
-                                                ToolTip="{Binding TotalAmount,
-                                                    StringFormat={}{0:N2} €}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <primitives:UniformGrid
+                                Columns="{Binding DynamicsColumnCount}"
+                                VerticalAlignment="Bottom"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-                                        <TextBlock Text="{Binding TotalAmount,
-                                                          StringFormat={}{0:N0}}"
-                                                   FontSize="9"
-                                                   Foreground="#269B72"
-                                                   HorizontalAlignment="Center"/>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
 
-                                        <Border Background="#269B72"
-                                                Width="13"
-                                                Height="{Binding TotalBarHeight}"
-                                                CornerRadius="3,3,0,0"/>
-                                    </StackPanel>
+                            <Grid Height="350"
+                                  Margin="1">
 
-                                    <!-- Задължителни -->
-                                    <StackPanel Width="13"
-                                                VerticalAlignment="Bottom"
-                                                ToolTip="{Binding MandatoryAmount,
-                                                    StringFormat={}{0:N2} €}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="35"/>
+                                </Grid.RowDefinitions>
 
-                                        <TextBlock Text="{Binding MandatoryAmount,
-                                                          StringFormat={}{0:N0}}"
-                                                   FontSize="9"
-                                                   Foreground="#3984D6"
-                                                   HorizontalAlignment="Center"/>
+                                <!-- Област на графиката -->
+                                <Grid Grid.Row="0"
+                                      Height="300"
+                                      VerticalAlignment="Bottom">
 
-                                        <Border Background="#3984D6"
-                                                Width="13"
-                                                Height="{Binding MandatoryBarHeight}"
-                                                CornerRadius="3,3,0,0"/>
-                                    </StackPanel>
+                                    <Grid Height="300"
+                                          VerticalAlignment="Bottom">
 
-                                    <!-- Допълнителни -->
-                                    <StackPanel Width="13"
-                                                VerticalAlignment="Bottom"
-                                                ToolTip="{Binding AdditionalAmount,
-                                                    StringFormat={}{0:N2} €}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                        <TextBlock Text="{Binding AdditionalAmount,
-                                                          StringFormat={}{0:N0}}"
-                                                   FontSize="9"
-                                                   Foreground="#E5A13A"
-                                                   HorizontalAlignment="Center"/>
+                                        <!-- Колоните заемат цялата област -->
+                                        <StackPanel Grid.Row="0"
+                                                    Grid.RowSpan="4"
+                                                    Orientation="Horizontal"
+                                                    VerticalAlignment="Bottom"
+                                                    HorizontalAlignment="Center"
+                                                    Height="300">
 
-                                        <Border Background="#E5A13A"
-                                                Width="13"
-                                                Height="{Binding AdditionalBarHeight}"
-                                                CornerRadius="3,3,0,0"/>
-                                    </StackPanel>
+                                            <!-- Общо -->
+                                            <Border Background="#269B72"
+                                                    Width="13"
+                                                    Height="{Binding TotalBarHeight}"
+                                                    VerticalAlignment="Bottom"
+                                                    CornerRadius="3,3,0,0"
+                                                    Margin="0,0,1,0">
 
-                                </StackPanel>
+                                                <Border.ToolTip>
+                                                    <ToolTip>
+                                                        <TextBlock Text="{Binding TotalAmount, StringFormat={}{0:N2} €}"/>
+                                                    </ToolTip>
+                                                </Border.ToolTip>
+                                            </Border>
+
+                                            <!-- Задължителни -->
+                                            <Border Background="#3984D6"
+                                                    Width="13"
+                                                    Height="{Binding MandatoryBarHeight}"
+                                                    VerticalAlignment="Bottom"
+                                                    CornerRadius="3,3,0,0"
+                                                    Margin="0,0,1,0">
+
+                                                <Border.ToolTip>
+                                                    <ToolTip>
+                                                        <TextBlock Text="{Binding MandatoryAmount, StringFormat={}{0:N2} €}"/>
+                                                    </ToolTip>
+                                                </Border.ToolTip>
+                                            </Border>
+
+                                            <!-- Допълнителни -->
+                                            <Border Background="#E5A13A"
+                                                    Width="13"
+                                                    Height="{Binding AdditionalBarHeight}"
+                                                    VerticalAlignment="Bottom"
+                                                    CornerRadius="3,3,0,0">
+
+                                                <Border.ToolTip>
+                                                    <ToolTip>
+                                                        <TextBlock Text="{Binding AdditionalAmount, StringFormat={}{0:N2} €}"/>
+                                                    </ToolTip>
+                                                </Border.ToolTip>
+                                            </Border>
+
+                                        </StackPanel>
+
+                                    </Grid>
+                                </Grid>
+
+                                <!-- Ден или месец -->
+                                <TextBlock Grid.Row="1"
+                                           Text="{Binding PeriodLabel}"
+                                           FontSize="11"
+                                           Foreground="#263449"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+
                             </Grid>
 
-                            <!-- Ден или месец -->
-                            <TextBlock Grid.Row="1"
-                                       Text="{Binding PeriodLabel}"
-                                       FontSize="11"
-                                       Foreground="#263449"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
 
-                        </Grid>
+                </ItemsControl>
 
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
+            </ScrollViewer>
 
-            </ItemsControl>
-
-        </ScrollViewer>
+        </Grid>
 
     </Grid>
+
 </UserControl>

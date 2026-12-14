@@ -1,7 +1,9 @@
 ﻿
+using HouseholdExpenses.Models;
 using HouseholdExpenses.ViewModels;
 using System;
 using System.Collections.Specialized;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -12,19 +14,23 @@ namespace HouseholdExpenses.Views.Pages.Reports
 	{
 		private ReportsViewModel? _viewModel;
 
+		private const double MaxBarHeight = 300;
+
 		public DynamicsTab()
 		{
 			InitializeComponent();
 
-			Loaded += DynamicsTab_Loaded;
 			DataContextChanged += DynamicsTab_DataContextChanged;
-			DynamicsScrollViewer.SizeChanged += DynamicsScrollViewer_SizeChanged;
+			Loaded += DynamicsTab_Loaded;
+
+			DynamicsScrollViewer.SizeChanged
+				+= DynamicsScrollViewer_SizeChanged;
 		}
 
 		private void DynamicsTab_Loaded(object sender, RoutedEventArgs e)
 		{
 			AttachViewModel();
-			UpdateChartWidth();
+			UpdateChart();
 		}
 
 		private void DynamicsTab_DataContextChanged(
@@ -32,6 +38,13 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			DependencyPropertyChangedEventArgs e)
 		{
 			AttachViewModel();
+		}
+
+		private void DynamicsScrollViewer_SizeChanged(
+			object sender,
+			SizeChangedEventArgs e)
+		{
+			UpdateChartWidth();
 		}
 
 		private void AttachViewModel()
@@ -51,7 +64,7 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			}
 
 			Dispatcher.BeginInvoke(
-				new Action(UpdateChartWidth),
+				new Action(UpdateChart),
 				DispatcherPriority.Loaded);
 		}
 
@@ -60,15 +73,55 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			NotifyCollectionChangedEventArgs e)
 		{
 			Dispatcher.BeginInvoke(
-				new Action(UpdateChartWidth),
+				new Action(UpdateChart),
 				DispatcherPriority.Loaded);
 		}
 
-		private void DynamicsScrollViewer_SizeChanged(
-			object sender,
-			SizeChangedEventArgs e)
+		private void UpdateChart()
 		{
+			if (_viewModel == null)
+				return;
+
+			var summaries = _viewModel.DynamicsSummaries;
+
+			if (summaries.Count == 0)
+			{
+				DynamicsItemsControl.Width = double.NaN;
+				return;
+			}
+
+			// Максималната обща сума определя височината на графиката.
+			decimal maxAmount = summaries.Max(x => x.TotalAmount);
+
+			foreach (DynamicsExpenseSummary item in summaries)
+			{
+				item.TotalBarHeight =
+					GetBarHeight(item.TotalAmount, maxAmount);
+
+				item.MandatoryBarHeight =
+					GetBarHeight(item.MandatoryAmount, maxAmount);
+
+				item.AdditionalBarHeight =
+					GetBarHeight(item.AdditionalAmount, maxAmount);
+			}
+
+			// Обновяване на колоните.
+			DynamicsItemsControl.Items.Refresh();
+
 			UpdateChartWidth();
+		}
+
+		private static double GetBarHeight(
+			decimal amount,
+			decimal maxAmount)
+		{
+			if (amount <= 0 || maxAmount <= 0)
+				return 0;
+
+			double height =
+				(double)(amount / maxAmount) * MaxBarHeight;
+
+			return Math.Clamp(height, 0, MaxBarHeight);
 		}
 
 		private void UpdateChartWidth()

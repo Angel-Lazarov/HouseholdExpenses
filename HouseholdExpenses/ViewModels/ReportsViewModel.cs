@@ -5,14 +5,9 @@ using HouseholdExpenses.Models;
 using HouseholdExpenses.Services;
 using HouseholdExpenses.Views;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Input;
 
 namespace HouseholdExpenses.ViewModels
 {
@@ -37,10 +32,14 @@ namespace HouseholdExpenses.ViewModels
 
 		private Product? _selectedProduct;
 		private decimal _productTotalAmount;
-		private int _productTotalQuantity;
+		private decimal _productTotalQuantity;
 
 		private string _productSearchText = string.Empty;
 		private string _selectedExpenseCategory = "Всички категории";
+
+		private decimal _allExpensesFilteredTotalAmount;
+		private int _allExpensesFilteredCount;
+		private bool _isProductFilterActive;
 
 		private bool _isDynamicsSingleDay;
 		private string _dynamicsPeriodLabel = string.Empty;
@@ -260,6 +259,52 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
+		// Обобщение на филтрираните разходи
+		public decimal AllExpensesFilteredTotalAmount
+		{
+			get => _allExpensesFilteredTotalAmount;
+			private set
+			{
+				if (_allExpensesFilteredTotalAmount != value)
+				{
+					_allExpensesFilteredTotalAmount = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
+		public int AllExpensesFilteredCount
+		{
+			get => _allExpensesFilteredCount;
+			private set
+			{
+				if (_allExpensesFilteredCount != value)
+				{
+					_allExpensesFilteredCount = value;
+					OnPropertyChanged();
+					OnPropertyChanged(nameof(AllExpensesFilteredCountText));
+				}
+			}
+		}
+
+		public string AllExpensesFilteredCountText =>
+			AllExpensesFilteredCount == 1
+				? "1 покупка"
+				: $"{AllExpensesFilteredCount} покупки";
+
+		public bool IsProductFilterActive
+		{
+			get => _isProductFilterActive;
+			private set
+			{
+				if (_isProductFilterActive != value)
+				{
+					_isProductFilterActive = value;
+					OnPropertyChanged();
+				}
+			}
+		}
+
 		public Product? SelectedProduct
 		{
 			get => _selectedProduct;
@@ -288,7 +333,7 @@ namespace HouseholdExpenses.ViewModels
 			}
 		}
 
-		public int ProductTotalQuantity
+		public decimal ProductTotalQuantity
 		{
 			get => _productTotalQuantity;
 			private set
@@ -457,8 +502,20 @@ namespace HouseholdExpenses.ViewModels
 					e.Product.Category.Name == SelectedExpenseCategory);
 			}
 
-			foreach (var expense in expenses)
+			var visibleExpenses = expenses.ToList();
+
+			foreach (var expense in visibleExpenses)
 				AllExpensesFiltered.Add(expense);
+
+			// Обобщението използва точно същите разходи,
+			// които се показват в таблицата.
+			AllExpensesFilteredCount = visibleExpenses.Count;
+
+			AllExpensesFilteredTotalAmount =
+				visibleExpenses.Sum(e => e.TotalAmount);
+
+			IsProductFilterActive =
+				!string.IsNullOrWhiteSpace(ProductSearchText);
 		}
 
 		private void ClearExpenseFilters()
@@ -617,7 +674,6 @@ namespace HouseholdExpenses.ViewModels
 			CultureInfo culture =
 				CultureInfo.GetCultureInfo("bg-BG");
 
-			// Надпис за избрания период
 			string startLabel = startDate.ToDateTime(TimeOnly.MinValue)
 				.ToString("d MMMM yyyy 'г.'", culture);
 

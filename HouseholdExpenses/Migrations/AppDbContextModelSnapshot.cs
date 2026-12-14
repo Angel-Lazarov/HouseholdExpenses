@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206101958_AddNameKeysAndConstraints";
+    public override string LastMigrationId => "20261214201917_AllowFractionalQuantity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -64,8 +64,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("PurchaseDate")
                     .HasColumnType("TEXT");
 
-                b.Property<int>("Quantity")
-                    .HasColumnType("INTEGER");
+                b.Property<decimal>("Quantity")
+                    .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
@@ -73,7 +73,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.ToTable("Expenses", t =>
                     {
-                        t.HasCheckConstraint("CK_Expenses_Quantity_Positive", "\"Quantity\" >= 1");
+                        t.HasCheckConstraint("CK_Expenses_Quantity_Positive", "\"Quantity\" > 0");
                     });
             });
 

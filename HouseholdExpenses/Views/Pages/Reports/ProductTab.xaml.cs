@@ -3,9 +3,12 @@ using HouseholdExpenses.Models;
 using HouseholdExpenses.ViewModels;
 using System;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -14,6 +17,12 @@ namespace HouseholdExpenses.Views.Pages.Reports
 	public partial class ProductTab : UserControl
 	{
 		private ReportsViewModel? _viewModel;
+
+		private ICollectionView? _productOptionsView;
+		private TextBox? _productComboTextBox;
+
+		private bool _isUpdatingProductCombo;
+		private string _productSearchText = string.Empty;
 
 		private const double LeftMargin = 58;
 		private const double RightMargin = 18;
@@ -39,15 +48,7 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			DependencyPropertyChangedEventArgs e)
 		{
 			DetachViewModel();
-
-			_viewModel = DataContext as ReportsViewModel;
-
-			if (_viewModel != null)
-			{
-				_viewModel.ProductExpenses.CollectionChanged
-					+= ProductExpenses_CollectionChanged;
-			}
-
+			AttachViewModel();
 			DrawChart();
 		}
 
@@ -56,6 +57,7 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			RoutedEventArgs e)
 		{
 			AttachViewModel();
+			InitializeProductSelector();
 			DrawChart();
 		}
 
@@ -68,16 +70,18 @@ namespace HouseholdExpenses.Views.Pages.Reports
 
 		private void AttachViewModel()
 		{
-			if (_viewModel != null)
-				return;
-
-			_viewModel = DataContext as ReportsViewModel;
-
-			if (_viewModel != null)
+			if (_viewModel == null)
 			{
-				_viewModel.ProductExpenses.CollectionChanged
-					+= ProductExpenses_CollectionChanged;
+				_viewModel = DataContext as ReportsViewModel;
+
+				if (_viewModel != null)
+				{
+					_viewModel.ProductExpenses.CollectionChanged
+						+= ProductExpenses_CollectionChanged;
+				}
 			}
+
+			InitializeProductSelector();
 		}
 
 		private void DetachViewModel()
@@ -88,8 +92,254 @@ namespace HouseholdExpenses.Views.Pages.Reports
 					-= ProductExpenses_CollectionChanged;
 			}
 
+			DetachProductSelector();
 			_viewModel = null;
 		}
+
+		// -------------------------------------------------
+		// Product selector
+		// -------------------------------------------------
+
+		private void InitializeProductSelector()
+		{
+			if (_viewModel == null)
+				return;
+
+			DetachProductSelector();
+
+			_productOptionsView =
+				CollectionViewSource.GetDefaultView(
+					_viewModel.ProductOptions);
+
+			if (_productOptionsView != null)
+				_productOptionsView.Filter = ProductOptionFilter;
+
+			ProductComboBox.ApplyTemplate();
+
+			_productComboTextBox =
+				ProductComboBox.Template.FindName(
+					"PART_EditableTextBox",
+					ProductComboBox) as TextBox;
+
+			if (_productComboTextBox != null)
+			{
+				_productComboTextBox.TextChanged +=
+					ProductComboTextBox_TextChanged;
+
+				_productComboTextBox.PreviewKeyDown +=
+					ProductComboTextBox_PreviewKeyDown;
+			}
+
+			ProductComboBox.SelectionChanged +=
+				ProductComboBox_SelectionChanged;
+
+			ProductComboBox.DropDownClosed +=
+				ProductComboBox_DropDownClosed;
+		}
+
+		private void DetachProductSelector()
+		{
+			if (_productComboTextBox != null)
+			{
+				_productComboTextBox.TextChanged -=
+					ProductComboTextBox_TextChanged;
+
+				_productComboTextBox.PreviewKeyDown -=
+					ProductComboTextBox_PreviewKeyDown;
+			}
+
+			ProductComboBox.SelectionChanged -=
+				ProductComboBox_SelectionChanged;
+
+			ProductComboBox.DropDownClosed -=
+				ProductComboBox_DropDownClosed;
+
+			if (_productOptionsView != null)
+			{
+				_productOptionsView.Filter = null;
+				_productOptionsView = null;
+			}
+
+			_productComboTextBox = null;
+			_productSearchText = string.Empty;
+		}
+
+		private bool ProductOptionFilter(object item)
+		{
+			if (item is not Product product)
+				return false;
+
+			if (string.IsNullOrWhiteSpace(_productSearchText))
+				return true;
+
+			return product.Name.Contains(
+				_productSearchText,
+				StringComparison.CurrentCultureIgnoreCase);
+		}
+
+		private void ProductComboTextBox_TextChanged(
+			object sender,
+			TextChangedEventArgs e)
+		{
+			if (_isUpdatingProductCombo ||
+				_viewModel == null ||
+				_productComboTextBox == null)
+			{
+				return;
+			}
+
+			string searchText = _productComboTextBox.Text;
+
+			if (_viewModel.SelectedProduct != null &&
+				!string.Equals(
+					searchText,
+					_viewModel.SelectedProduct.Name,
+					StringComparison.CurrentCultureIgnoreCase))
+			{
+				_isUpdatingProductCombo = true;
+				ProductComboBox.SelectedItem = null;
+				_isUpdatingProductCombo = false;
+			}
+
+			_productSearchText = searchText.Trim();
+
+			_productOptionsView?.Refresh();
+
+			ProductComboBox.IsDropDownOpen =
+				!string.IsNullOrWhiteSpace(_productSearchText) &&
+				ProductComboBox.Items.Count > 0;
+		}
+
+		private void ProductComboTextBox_PreviewKeyDown(
+			object sender,
+			KeyEventArgs e)
+		{
+			if (e.Key == Key.Escape)
+			{
+				if (ProductComboBox.IsDropDownOpen)
+				{
+					ProductComboBox.IsDropDownOpen = false;
+
+					if (_viewModel?.SelectedProduct is Product selected)
+						CommitProductSelection(selected);
+
+					e.Handled = true;
+				}
+
+				return;
+			}
+
+			if (ProductComboBox.Items.Count == 0)
+				return;
+
+			if (e.Key == Key.Down)
+			{
+				if (!ProductComboBox.IsDropDownOpen)
+					ProductComboBox.IsDropDownOpen = true;
+
+				_isUpdatingProductCombo = true;
+
+				if (ProductComboBox.SelectedIndex < 0)
+				{
+					ProductComboBox.SelectedIndex = 0;
+				}
+				else if (ProductComboBox.SelectedIndex <
+						 ProductComboBox.Items.Count - 1)
+				{
+					ProductComboBox.SelectedIndex++;
+				}
+
+				_isUpdatingProductCombo = false;
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Up)
+			{
+				if (!ProductComboBox.IsDropDownOpen)
+					ProductComboBox.IsDropDownOpen = true;
+
+				_isUpdatingProductCombo = true;
+
+				if (ProductComboBox.SelectedIndex < 0)
+				{
+					ProductComboBox.SelectedIndex =
+						ProductComboBox.Items.Count - 1;
+				}
+				else if (ProductComboBox.SelectedIndex > 0)
+				{
+					ProductComboBox.SelectedIndex--;
+				}
+
+				_isUpdatingProductCombo = false;
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Enter &&
+					 ProductComboBox.IsDropDownOpen)
+			{
+				if (ProductComboBox.SelectedItem is Product product)
+				{
+					CommitProductSelection(product);
+				}
+				else
+				{
+					ProductComboBox.SelectedIndex = 0;
+
+					if (ProductComboBox.SelectedItem is Product firstProduct)
+						CommitProductSelection(firstProduct);
+				}
+
+				e.Handled = true;
+			}
+		}
+
+		private void ProductComboBox_SelectionChanged(
+			object sender,
+			SelectionChangedEventArgs e)
+		{
+			if (_isUpdatingProductCombo ||
+				ProductComboBox.IsDropDownOpen)
+			{
+				return;
+			}
+
+			if (ProductComboBox.SelectedItem is Product product)
+				CommitProductSelection(product);
+		}
+
+		private void ProductComboBox_DropDownClosed(
+			object? sender,
+			EventArgs e)
+		{
+			if (_isUpdatingProductCombo)
+				return;
+
+			if (ProductComboBox.SelectedItem is Product product)
+				CommitProductSelection(product);
+		}
+
+		private void CommitProductSelection(Product product)
+		{
+			_isUpdatingProductCombo = true;
+
+			_productSearchText = string.Empty;
+			_productOptionsView?.Refresh();
+
+			ProductComboBox.SelectedItem = product;
+			ProductComboBox.Text = product.Name;
+
+			if (_productComboTextBox != null)
+			{
+				_productComboTextBox.Text = product.Name;
+				_productComboTextBox.CaretIndex =
+					product.Name.Length;
+			}
+
+			_isUpdatingProductCombo = false;
+			ProductComboBox.IsDropDownOpen = false;
+		}
+
+		// -------------------------------------------------
+		// Price chart
+		// -------------------------------------------------
 
 		private void ProductExpenses_CollectionChanged(
 			object? sender,

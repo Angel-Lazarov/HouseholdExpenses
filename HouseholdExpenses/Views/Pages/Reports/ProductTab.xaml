@@ -27,16 +27,26 @@
                        VerticalAlignment="Center"
                        Margin="0,0,12,0"/>
 
-            <ComboBox Width="300"
+            <ComboBox x:Name="ProductComboBox"
+                      Style="{x:Null}"
+                      Width="300"
                       Height="34"
+                      MinHeight="34"
+                      FontFamily="Segoe UI"
+                      FontSize="14"
+                      Foreground="#263449"
+                      Background="White"
+                      BorderBrush="#CBD2DC"
+                      BorderThickness="1"
+                      Padding="6,0"
                       ItemsSource="{Binding ProductOptions}"
                       DisplayMemberPath="Name"
                       SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
                       IsEditable="True"
-                      IsTextSearchEnabled="True"
+                      IsTextSearchEnabled="False"
                       StaysOpenOnEdit="True"
                       VerticalContentAlignment="Center"
-                      ToolTip="Избери или потърси продукт по име"/>
+                      ToolTip="Напиши част от името или избери продукт"/>
         </StackPanel>
 
         <!-- Обобщение -->

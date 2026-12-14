@@ -35,6 +35,8 @@ namespace HouseholdExpenses.Views
 
 			ProductSuggestionsPopup.IsOpen =
 				ProductSuggestionsList.Items.Count > 0;
+
+			ProductSuggestionsList.SelectedIndex = -1;
 		}
 
 		private void ProductDropdownButton_Click(
@@ -44,43 +46,79 @@ namespace HouseholdExpenses.Views
 			if (DataContext is not AddExpenseViewModel viewModel)
 				return;
 
-			// Празно поле: показваме всички налични продукти.
 			viewModel.ProductSearchText = string.Empty;
 			ProductTextBox.Text = string.Empty;
+
+			ProductSuggestionsList.SelectedIndex = -1;
 
 			ProductSuggestionsPopup.IsOpen =
 				ProductSuggestionsList.Items.Count > 0;
 
-			ProductTextBox.Focus();
+			Keyboard.Focus(ProductTextBox);
 		}
 
-		private void ProductTextBox_KeyDown(
+		private void ProductTextBox_PreviewKeyDown(
 			object sender,
 			KeyEventArgs e)
 		{
-			if (e.Key == Key.Down &&
-				ProductSuggestionsPopup.IsOpen &&
-				ProductSuggestionsList.Items.Count > 0)
+			if (e.Key == Key.Escape)
 			{
-				ProductSuggestionsList.SelectedIndex = 0;
-				ProductSuggestionsList.Focus();
+				ProductSuggestionsPopup.IsOpen = false;
+				ProductSuggestionsList.SelectedIndex = -1;
 				e.Handled = true;
+				return;
 			}
-			else if (e.Key == Key.Enter &&
-					 ProductSuggestionsPopup.IsOpen)
+
+			if (!ProductSuggestionsPopup.IsOpen ||
+				ProductSuggestionsList.Items.Count == 0)
 			{
-				if (ProductSuggestionsList.SelectedItem == null &&
-					ProductSuggestionsList.Items.Count > 0)
+				return;
+			}
+
+			if (e.Key == Key.Down)
+			{
+				if (ProductSuggestionsList.SelectedIndex < 0)
 				{
 					ProductSuggestionsList.SelectedIndex = 0;
 				}
+				else if (ProductSuggestionsList.SelectedIndex <
+						 ProductSuggestionsList.Items.Count - 1)
+				{
+					ProductSuggestionsList.SelectedIndex++;
+				}
 
-				SelectSuggestion();
+				ProductSuggestionsList.ScrollIntoView(
+					ProductSuggestionsList.SelectedItem);
+
+				Keyboard.Focus(ProductSuggestionsList);
+
 				e.Handled = true;
 			}
-			else if (e.Key == Key.Escape)
+			else if (e.Key == Key.Up)
 			{
-				ProductSuggestionsPopup.IsOpen = false;
+				if (ProductSuggestionsList.SelectedIndex < 0)
+				{
+					ProductSuggestionsList.SelectedIndex =
+						ProductSuggestionsList.Items.Count - 1;
+				}
+				else if (ProductSuggestionsList.SelectedIndex > 0)
+				{
+					ProductSuggestionsList.SelectedIndex--;
+				}
+
+				ProductSuggestionsList.ScrollIntoView(
+					ProductSuggestionsList.SelectedItem);
+
+				Keyboard.Focus(ProductSuggestionsList);
+
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Enter)
+			{
+				if (ProductSuggestionsList.SelectedItem == null)
+					ProductSuggestionsList.SelectedIndex = 0;
+
+				SelectSuggestion();
 				e.Handled = true;
 			}
 		}
@@ -92,7 +130,7 @@ namespace HouseholdExpenses.Views
 			SelectSuggestion();
 		}
 
-		private void ProductSuggestionsList_KeyDown(
+		private void ProductSuggestionsList_PreviewKeyDown(
 			object sender,
 			KeyEventArgs e)
 		{
@@ -104,7 +142,10 @@ namespace HouseholdExpenses.Views
 			else if (e.Key == Key.Escape)
 			{
 				ProductSuggestionsPopup.IsOpen = false;
-				ProductTextBox.Focus();
+				ProductSuggestionsList.SelectedIndex = -1;
+
+				Keyboard.Focus(ProductTextBox);
+
 				e.Handled = true;
 			}
 		}
@@ -123,7 +164,7 @@ namespace HouseholdExpenses.Views
 			ProductSuggestionsPopup.IsOpen = false;
 			ProductSuggestionsList.SelectedIndex = -1;
 
-			ProductTextBox.Focus();
+			Keyboard.Focus(ProductTextBox);
 			ProductTextBox.CaretIndex = ProductTextBox.Text.Length;
 		}
 	}

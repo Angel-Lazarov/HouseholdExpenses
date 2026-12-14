@@ -31,7 +31,7 @@ namespace HouseholdExpenses.ViewModels
 		private DateTime _purchaseDate = DateTime.Today;
 		private decimal _price;
 		private string _priceText = string.Empty;
-		private int _quantity = 1;
+		private decimal _quantity = 1m;
 		private string _quantityText = "1";
 		private bool _isSaving;
 		private string? _errorMessage;
@@ -108,7 +108,8 @@ namespace HouseholdExpenses.ViewModels
 				CultureInfo.InvariantCulture);
 
 			QuantityText = expense.Quantity.ToString(
-				CultureInfo.InvariantCulture);
+				"0.############################",
+				CultureInfo.GetCultureInfo("bg-BG"));
 
 			ErrorMessage = null;
 		}
@@ -251,18 +252,7 @@ namespace HouseholdExpenses.ViewModels
 			{
 				value ??= string.Empty;
 
-				if (value.Any(c => c < '0' || c > '9'))
-				{
-					OnPropertyChanged();
-					return;
-				}
-
-				if (value.Length > 0 &&
-					(value[0] == '0' || !int.TryParse(
-						value,
-						NumberStyles.None,
-						CultureInfo.InvariantCulture,
-						out _)))
+				if (!IsAllowedQuantityInput(value))
 				{
 					OnPropertyChanged();
 					return;
@@ -274,22 +264,14 @@ namespace HouseholdExpenses.ViewModels
 				_quantityText = value;
 				OnPropertyChanged();
 
-				if (int.TryParse(
-					value,
-					NumberStyles.None,
-					CultureInfo.InvariantCulture,
-					out int parsedQuantity))
-				{
+				if (TryParseQuantity(value, out decimal parsedQuantity))
 					Quantity = parsedQuantity;
-				}
 				else
-				{
 					Quantity = 0;
-				}
 			}
 		}
 
-		public int Quantity
+		public decimal Quantity
 		{
 			get => _quantity;
 			private set
@@ -393,6 +375,58 @@ namespace HouseholdExpenses.ViewModels
 				out result);
 		}
 
+		private static bool IsAllowedQuantityInput(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+				return true;
+
+			int separatorCount = 0;
+
+			foreach (char character in value)
+			{
+				if (character >= '0' && character <= '9')
+					continue;
+
+				if (character == ',' || character == '.')
+				{
+					separatorCount++;
+
+					if (separatorCount > 1)
+						return false;
+
+					continue;
+				}
+
+				return false;
+			}
+
+			return true;
+		}
+
+		private static bool TryParseQuantity(
+			string value,
+			out decimal result)
+		{
+			result = 0;
+
+			if (string.IsNullOrWhiteSpace(value))
+				return false;
+
+			string normalized = value.Replace(',', '.');
+
+			if (normalized.EndsWith(".", StringComparison.Ordinal))
+				return false;
+
+			if (normalized.StartsWith(".", StringComparison.Ordinal))
+				normalized = "0" + normalized;
+
+			return decimal.TryParse(
+				normalized,
+				NumberStyles.AllowDecimalPoint,
+				CultureInfo.InvariantCulture,
+				out result);
+		}
+
 		private async Task LoadProductsAsync()
 		{
 			try
@@ -421,7 +455,7 @@ namespace HouseholdExpenses.ViewModels
 			var matches = Products
 				.Where(p =>
 					string.IsNullOrWhiteSpace(search) ||
-					p.Name.StartsWith(
+					p.Name.Contains(
 						search,
 						StringComparison.CurrentCultureIgnoreCase))
 				.OrderBy(p => p.Name)
@@ -437,11 +471,7 @@ namespace HouseholdExpenses.ViewModels
 				});
 			}
 
-			if (!string.IsNullOrWhiteSpace(search) &&
-				!Products.Any(p => string.Equals(
-					p.Name,
-					search,
-					StringComparison.CurrentCultureIgnoreCase)))
+			if (!string.IsNullOrWhiteSpace(search) && matches.Count == 0)
 			{
 				FilteredProducts.Insert(0, new ProductChoice
 				{
@@ -528,14 +558,10 @@ namespace HouseholdExpenses.ViewModels
 
 			Price = parsedPrice;
 
-			if (!int.TryParse(
-					QuantityText,
-					NumberStyles.None,
-					CultureInfo.InvariantCulture,
-					out int parsedQuantity) ||
+			if (!TryParseQuantity(QuantityText, out decimal parsedQuantity) ||
 				parsedQuantity <= 0)
 			{
-				ErrorMessage = "Количеството трябва да е цяло положително число.";
+				ErrorMessage = "Количеството трябва да е положително число.";
 				return;
 			}
 
@@ -558,7 +584,7 @@ namespace HouseholdExpenses.ViewModels
 						DateOnly.FromDateTime(PurchaseDate.Date);
 					_editingExpense.Price = Price;
 					_editingExpense.Quantity =
-						IsFixedAmount ? 1 : Quantity;
+						IsFixedAmount ? 1m : Quantity;
 
 					await _expenseService.UpdateAsync(_editingExpense);
 				}
@@ -570,7 +596,7 @@ namespace HouseholdExpenses.ViewModels
 						PurchaseDate =
 							DateOnly.FromDateTime(PurchaseDate.Date),
 						Price = Price,
-						Quantity = IsFixedAmount ? 1 : Quantity
+						Quantity = IsFixedAmount ? 1m : Quantity
 					};
 
 					await _expenseService.AddAsync(expense);

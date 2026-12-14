@@ -18,7 +18,7 @@ namespace HouseholdExpenses.Data.Configurations
 			{
 				t.HasCheckConstraint(
 					"CK_Expenses_Quantity_Positive",
-					"\"Quantity\" >= 1");
+					"\"Quantity\" > 0");
 			});
 
 			builder.HasOne(e => e.Product)

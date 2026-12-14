@@ -7,7 +7,8 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
-        Background="#F4F6F9">
+        Background="#F4F6F9"
+        FocusManager.FocusedElement="{Binding ElementName=ProductTextBox}">
 
     <Window.Resources>
 
@@ -18,7 +19,6 @@
             <Setter Property="Margin" Value="0,0,0,7"/>
         </Style>
 
-        <!-- Поле за продукт - заоблени само леви ъгли -->
         <Style x:Key="ProductTextBoxStyle"
                TargetType="{x:Type TextBox}"
                BasedOn="{StaticResource {x:Type TextBox}}">
@@ -72,7 +72,6 @@
             </Setter>
         </Style>
 
-        <!-- Стрелка - заоблени само десни ъгли -->
         <Style x:Key="ProductDropdownButtonStyle"
                TargetType="{x:Type Button}">
 
@@ -153,7 +152,7 @@
                          Background="White"
                          Text="{Binding ProductSearchText, UpdateSourceTrigger=PropertyChanged}"
                          TextChanged="ProductTextBox_TextChanged"
-                         KeyDown="ProductTextBox_KeyDown"/>
+                         PreviewKeyDown="ProductTextBox_PreviewKeyDown"/>
 
                 <Button Grid.Column="1"
                         Content="▼"
@@ -181,7 +180,7 @@
                                  FontSize="15"
                                  BorderThickness="0"
                                  MouseLeftButtonUp="ProductSuggestionsList_MouseLeftButtonUp"
-                                 KeyDown="ProductSuggestionsList_KeyDown"/>
+                                 PreviewKeyDown="ProductSuggestionsList_PreviewKeyDown"/>
                     </Border>
                 </Popup>
             </Grid>
@@ -241,7 +240,8 @@
             <Button Content="{Binding SaveButtonText}"
                     Command="{Binding SaveCommand}"
                     Width="145"
-                    Height="40"/>
+                    Height="40"
+                    IsDefault="True"/>
 
         </StackPanel>
     </Grid>

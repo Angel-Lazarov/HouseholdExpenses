@@ -71,6 +71,43 @@
                     Cursor="Hand"
                     ToolTip="Изчисти филтрите"/>
 
+            <!-- Обобщение на филтрираните покупки -->
+            <StackPanel Grid.Column="3"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,4,2">
+
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility"
+                                Value="Collapsed"/>
+
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsProductFilterActive}"
+                                         Value="True">
+                                <Setter Property="Visibility"
+                                        Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+
+                <TextBlock Text="{Binding AllExpensesFilteredCountText}"
+                           FontSize="12"
+                           Foreground="#64748B"
+                           VerticalAlignment="Center"
+                           Margin="0,0,14,0"/>
+
+                <TextBlock Text="{Binding AllExpensesFilteredTotalAmount,
+                                          StringFormat={}{0:N2} €}"
+                           FontSize="19"
+                           FontWeight="SemiBold"
+                           Foreground="#263449"
+                           VerticalAlignment="Center"/>
+
+            </StackPanel>
+
         </Grid>
 
         <!-- Таблица с разходите -->

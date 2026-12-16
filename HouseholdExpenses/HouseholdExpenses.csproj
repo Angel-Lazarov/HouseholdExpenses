@@ -7,6 +7,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<UseWPF>true</UseWPF>
 
+		<Version>1.1.2</Version>
+
 		<ApplicationIcon>Assets\Domashni_Razhodi.ico</ApplicationIcon>
 
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -14,7 +16,6 @@
 		<PublishSingleFile>true</PublishSingleFile>
 		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
 
-		<!-- Извличане на всички файлове за WPF съвместимост -->
 		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
 
 		<PublishTrimmed>false</PublishTrimmed>

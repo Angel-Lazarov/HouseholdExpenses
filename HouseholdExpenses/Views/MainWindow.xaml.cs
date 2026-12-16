@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿
+using System.Windows;
 using HouseholdExpenses.ViewModels;
 
 namespace HouseholdExpenses.Views
@@ -8,7 +9,6 @@ namespace HouseholdExpenses.Views
 		public MainWindow(MainViewModel viewModel)
 		{
 			InitializeComponent();
-
 			DataContext = viewModel;
 		}
 	}

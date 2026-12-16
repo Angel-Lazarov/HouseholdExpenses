@@ -27,26 +27,111 @@
                        VerticalAlignment="Center"
                        Margin="0,0,12,0"/>
 
-            <ComboBox x:Name="ProductComboBox"
-                      Style="{x:Null}"
-                      Width="300"
-                      Height="34"
-                      MinHeight="34"
-                      FontFamily="Segoe UI"
-                      FontSize="14"
-                      Foreground="#263449"
-                      Background="White"
-                      BorderBrush="#CBD2DC"
-                      BorderThickness="1"
-                      Padding="6,0"
-                      ItemsSource="{Binding ProductOptions}"
-                      DisplayMemberPath="Name"
-                      SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
-                      IsEditable="True"
-                      IsTextSearchEnabled="False"
-                      StaysOpenOnEdit="True"
-                      VerticalContentAlignment="Center"
-                      ToolTip="Напиши част от името или избери продукт"/>
+            <Grid Width="300"
+                  Height="34"
+                  ToolTip="Напиши част от името или избери продукт">
+
+                <Border x:Name="ProductSelectorBorder"
+                        Background="White"
+                        BorderBrush="#CBD2DC"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        SnapsToDevicePixels="True">
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="42"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox x:Name="ProductTextBox"
+                                 Grid.Column="0"
+                                 Height="32"
+                                 MinHeight="32"
+                                 FontFamily="Segoe UI"
+                                 FontSize="14"
+                                 Foreground="#263449"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="6,0"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="ProductTextBox_TextChanged"
+                                 PreviewKeyDown="ProductTextBox_PreviewKeyDown"/>
+
+                        <Button Grid.Column="1"
+                                Content="▼"
+                                Height="32"
+                                MinHeight="32"
+                                Padding="0"
+                                Background="Transparent"
+                                Foreground="#263449"
+                                BorderThickness="0"
+                                FontSize="13"
+                                Cursor="Hand"
+                                Focusable="False"
+                                Click="ProductDropdownButton_Click">
+
+                            <Button.Template>
+                                <ControlTemplate TargetType="{x:Type Button}">
+                                    <Border x:Name="ButtonBorder"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="0,7,7,0"
+                                            SnapsToDevicePixels="True">
+
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"
+                                                          RecognizesAccessKey="True"/>
+                                    </Border>
+
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ButtonBorder"
+                                                    Property="Background"
+                                                    Value="#F0F4F8"/>
+                                        </Trigger>
+
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="ButtonBorder"
+                                                    Property="Opacity"
+                                                    Value="0.75"/>
+                                        </Trigger>
+
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="ButtonBorder"
+                                                    Property="Opacity"
+                                                    Value="0.45"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Popup x:Name="ProductSuggestionsPopup"
+                       PlacementTarget="{Binding ElementName=ProductTextBox}"
+                       Placement="Bottom"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade">
+
+                    <Border Background="White"
+                            BorderBrush="#CBD2DC"
+                            BorderThickness="1"
+                            Width="{Binding ActualWidth, ElementName=ProductTextBox}"
+                            MaxHeight="240">
+
+                        <ListBox x:Name="ProductSuggestionsList"
+                                 ItemsSource="{Binding ProductOptions}"
+                                 DisplayMemberPath="Name"
+                                 FontSize="14"
+                                 Foreground="#263449"
+                                 BorderThickness="0"
+                                 MouseLeftButtonUp="ProductSuggestionsList_MouseLeftButtonUp"
+                                 PreviewKeyDown="ProductSuggestionsList_PreviewKeyDown"/>
+                    </Border>
+                </Popup>
+            </Grid>
         </StackPanel>
 
         <!-- Обобщение -->
@@ -59,7 +144,6 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Общо похарчено -->
             <Border Grid.Column="0"
                     Background="#F4F7FA"
                     CornerRadius="6"
@@ -79,7 +163,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Общо количество -->
             <Border Grid.Column="2"
                     Background="#F4F7FA"
                     CornerRadius="6"

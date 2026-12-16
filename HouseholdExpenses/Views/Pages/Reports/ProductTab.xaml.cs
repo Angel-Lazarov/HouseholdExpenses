@@ -1,5 +1,4 @@
-﻿
-using HouseholdExpenses.Models;
+﻿using HouseholdExpenses.Models;
 using HouseholdExpenses.ViewModels;
 using System;
 using System.Collections.Specialized;
@@ -19,9 +18,8 @@ namespace HouseholdExpenses.Views.Pages.Reports
 		private ReportsViewModel? _viewModel;
 
 		private ICollectionView? _productOptionsView;
-		private TextBox? _productComboTextBox;
 
-		private bool _isUpdatingProductCombo;
+		private bool _isUpdatingProductSelector;
 		private string _productSearchText = string.Empty;
 
 		private const double LeftMargin = 58;
@@ -114,45 +112,23 @@ namespace HouseholdExpenses.Views.Pages.Reports
 			if (_productOptionsView != null)
 				_productOptionsView.Filter = ProductOptionFilter;
 
-			ProductComboBox.ApplyTemplate();
+			_isUpdatingProductSelector = true;
 
-			_productComboTextBox =
-				ProductComboBox.Template.FindName(
-					"PART_EditableTextBox",
-					ProductComboBox) as TextBox;
+			ProductTextBox.Text =
+				_viewModel.SelectedProduct?.Name ?? string.Empty;
 
-			if (_productComboTextBox != null)
-			{
-				_productComboTextBox.TextChanged +=
-					ProductComboTextBox_TextChanged;
+			_productSearchText = string.Empty;
 
-				_productComboTextBox.PreviewKeyDown +=
-					ProductComboTextBox_PreviewKeyDown;
-			}
+			_isUpdatingProductSelector = false;
 
-			ProductComboBox.SelectionChanged +=
-				ProductComboBox_SelectionChanged;
-
-			ProductComboBox.DropDownClosed +=
-				ProductComboBox_DropDownClosed;
+			ProductSuggestionsList.SelectedIndex = -1;
+			ProductSuggestionsPopup.IsOpen = false;
 		}
 
 		private void DetachProductSelector()
 		{
-			if (_productComboTextBox != null)
-			{
-				_productComboTextBox.TextChanged -=
-					ProductComboTextBox_TextChanged;
-
-				_productComboTextBox.PreviewKeyDown -=
-					ProductComboTextBox_PreviewKeyDown;
-			}
-
-			ProductComboBox.SelectionChanged -=
-				ProductComboBox_SelectionChanged;
-
-			ProductComboBox.DropDownClosed -=
-				ProductComboBox_DropDownClosed;
+			if (ProductSuggestionsPopup != null)
+				ProductSuggestionsPopup.IsOpen = false;
 
 			if (_productOptionsView != null)
 			{
@@ -160,8 +136,8 @@ namespace HouseholdExpenses.Views.Pages.Reports
 				_productOptionsView = null;
 			}
 
-			_productComboTextBox = null;
 			_productSearchText = string.Empty;
+			_isUpdatingProductSelector = false;
 		}
 
 		private bool ProductOptionFilter(object item)
@@ -177,164 +153,245 @@ namespace HouseholdExpenses.Views.Pages.Reports
 				StringComparison.CurrentCultureIgnoreCase);
 		}
 
-		private void ProductComboTextBox_TextChanged(
+		private void ProductTextBox_TextChanged(
 			object sender,
 			TextChangedEventArgs e)
 		{
-			if (_isUpdatingProductCombo ||
-				_viewModel == null ||
-				_productComboTextBox == null)
+			if (_isUpdatingProductSelector ||
+				_viewModel == null)
 			{
 				return;
 			}
 
-			string searchText = _productComboTextBox.Text;
+			string searchText = ProductTextBox.Text;
 
+			_productSearchText = searchText.Trim();
+
+			// Ако потребителят започне да пише различно име,
+			// премахваме предишния избран продукт.
 			if (_viewModel.SelectedProduct != null &&
 				!string.Equals(
 					searchText,
 					_viewModel.SelectedProduct.Name,
 					StringComparison.CurrentCultureIgnoreCase))
 			{
-				_isUpdatingProductCombo = true;
-				ProductComboBox.SelectedItem = null;
-				_isUpdatingProductCombo = false;
+				_viewModel.SelectedProduct = null;
 			}
-
-			_productSearchText = searchText.Trim();
 
 			_productOptionsView?.Refresh();
 
-			ProductComboBox.IsDropDownOpen =
-				!string.IsNullOrWhiteSpace(_productSearchText) &&
-				ProductComboBox.Items.Count > 0;
+			ProductSuggestionsList.SelectedIndex = -1;
+
+			ProductSuggestionsPopup.IsOpen =
+				ProductSuggestionsList.Items.Count > 0;
 		}
 
-		private void ProductComboTextBox_PreviewKeyDown(
+		private void ProductDropdownButton_Click(
+			object sender,
+			RoutedEventArgs e)
+		{
+			if (_viewModel == null)
+				return;
+
+			_isUpdatingProductSelector = true;
+
+			ProductTextBox.Text = string.Empty;
+			_productSearchText = string.Empty;
+
+			_isUpdatingProductSelector = false;
+
+			_productOptionsView?.Refresh();
+
+			ProductSuggestionsList.SelectedIndex = -1;
+
+			ProductSuggestionsPopup.IsOpen =
+				ProductSuggestionsList.Items.Count > 0;
+
+			Keyboard.Focus(ProductTextBox);
+		}
+
+		private void ProductTextBox_PreviewKeyDown(
 			object sender,
 			KeyEventArgs e)
 		{
 			if (e.Key == Key.Escape)
 			{
-				if (ProductComboBox.IsDropDownOpen)
-				{
-					ProductComboBox.IsDropDownOpen = false;
+				ProductSuggestionsPopup.IsOpen = false;
+				ProductSuggestionsList.SelectedIndex = -1;
 
-					if (_viewModel?.SelectedProduct is Product selected)
-						CommitProductSelection(selected);
-
-					e.Handled = true;
-				}
-
+				e.Handled = true;
 				return;
 			}
 
-			if (ProductComboBox.Items.Count == 0)
+			if (!ProductSuggestionsPopup.IsOpen ||
+				ProductSuggestionsList.Items.Count == 0)
+			{
 				return;
-
-			if (e.Key == Key.Down)
-			{
-				if (!ProductComboBox.IsDropDownOpen)
-					ProductComboBox.IsDropDownOpen = true;
-
-				_isUpdatingProductCombo = true;
-
-				if (ProductComboBox.SelectedIndex < 0)
-				{
-					ProductComboBox.SelectedIndex = 0;
-				}
-				else if (ProductComboBox.SelectedIndex <
-						 ProductComboBox.Items.Count - 1)
-				{
-					ProductComboBox.SelectedIndex++;
-				}
-
-				_isUpdatingProductCombo = false;
-				e.Handled = true;
 			}
-			else if (e.Key == Key.Up)
+
+			if (e.Key == Key.Down || e.Key == Key.Up)
 			{
-				if (!ProductComboBox.IsDropDownOpen)
-					ProductComboBox.IsDropDownOpen = true;
-
-				_isUpdatingProductCombo = true;
-
-				if (ProductComboBox.SelectedIndex < 0)
+				if (e.Key == Key.Down)
 				{
-					ProductComboBox.SelectedIndex =
-						ProductComboBox.Items.Count - 1;
-				}
-				else if (ProductComboBox.SelectedIndex > 0)
-				{
-					ProductComboBox.SelectedIndex--;
-				}
-
-				_isUpdatingProductCombo = false;
-				e.Handled = true;
-			}
-			else if (e.Key == Key.Enter &&
-					 ProductComboBox.IsDropDownOpen)
-			{
-				if (ProductComboBox.SelectedItem is Product product)
-				{
-					CommitProductSelection(product);
+					if (ProductSuggestionsList.SelectedIndex < 0)
+					{
+						ProductSuggestionsList.SelectedIndex = 0;
+					}
+					else if (ProductSuggestionsList.SelectedIndex <
+							 ProductSuggestionsList.Items.Count - 1)
+					{
+						ProductSuggestionsList.SelectedIndex++;
+					}
 				}
 				else
 				{
-					ProductComboBox.SelectedIndex = 0;
-
-					if (ProductComboBox.SelectedItem is Product firstProduct)
-						CommitProductSelection(firstProduct);
+					if (ProductSuggestionsList.SelectedIndex < 0)
+					{
+						ProductSuggestionsList.SelectedIndex =
+							ProductSuggestionsList.Items.Count - 1;
+					}
+					else if (ProductSuggestionsList.SelectedIndex > 0)
+					{
+						ProductSuggestionsList.SelectedIndex--;
+					}
 				}
+
+				ScrollToSelectedProduct();
+
+				Keyboard.Focus(ProductSuggestionsList);
+
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Enter)
+			{
+				if (ProductSuggestionsList.SelectedItem == null)
+					ProductSuggestionsList.SelectedIndex = 0;
+
+				SelectSuggestion();
 
 				e.Handled = true;
 			}
 		}
 
-		private void ProductComboBox_SelectionChanged(
+		private void ProductSuggestionsList_PreviewKeyDown(
 			object sender,
-			SelectionChangedEventArgs e)
+			KeyEventArgs e)
 		{
-			if (_isUpdatingProductCombo ||
-				ProductComboBox.IsDropDownOpen)
+			if (e.Key == Key.Down || e.Key == Key.Up)
+			{
+				MoveProductSelection(e.Key);
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Enter)
+			{
+				SelectSuggestion();
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Escape)
+			{
+				ProductSuggestionsPopup.IsOpen = false;
+				ProductSuggestionsList.SelectedIndex = -1;
+
+				Keyboard.Focus(ProductTextBox);
+
+				e.Handled = true;
+			}
+		}
+
+		private void MoveProductSelection(Key key)
+		{
+			int currentIndex =
+				ProductSuggestionsList.SelectedIndex;
+
+			int newIndex = currentIndex;
+
+			if (key == Key.Down)
+			{
+				if (currentIndex < 0)
+				{
+					newIndex = 0;
+				}
+				else if (currentIndex <
+						 ProductSuggestionsList.Items.Count - 1)
+				{
+					newIndex = currentIndex + 1;
+				}
+			}
+			else if (key == Key.Up)
+			{
+				if (currentIndex < 0)
+				{
+					newIndex =
+						ProductSuggestionsList.Items.Count - 1;
+				}
+				else if (currentIndex > 0)
+				{
+					newIndex = currentIndex - 1;
+				}
+			}
+
+			if (newIndex < 0)
+				return;
+
+			ProductSuggestionsList.SelectedIndex = newIndex;
+
+			ScrollToSelectedProduct();
+		}
+
+		private void ScrollToSelectedProduct()
+		{
+			if (ProductSuggestionsList.SelectedItem == null)
+				return;
+
+			ProductSuggestionsList.UpdateLayout();
+
+			ProductSuggestionsList.ScrollIntoView(
+				ProductSuggestionsList.SelectedItem);
+		}
+
+		private void ProductSuggestionsList_MouseLeftButtonUp(
+			object sender,
+			MouseButtonEventArgs e)
+		{
+			SelectSuggestion();
+		}
+
+		private void SelectSuggestion()
+		{
+			if (_viewModel == null)
+				return;
+
+			if (ProductSuggestionsList.SelectedItem
+				is not Product product)
 			{
 				return;
 			}
 
-			if (ProductComboBox.SelectedItem is Product product)
-				CommitProductSelection(product);
-		}
-
-		private void ProductComboBox_DropDownClosed(
-			object? sender,
-			EventArgs e)
-		{
-			if (_isUpdatingProductCombo)
-				return;
-
-			if (ProductComboBox.SelectedItem is Product product)
-				CommitProductSelection(product);
+			CommitProductSelection(product);
 		}
 
 		private void CommitProductSelection(Product product)
 		{
-			_isUpdatingProductCombo = true;
+			if (_viewModel == null)
+				return;
+
+			_isUpdatingProductSelector = true;
 
 			_productSearchText = string.Empty;
+
 			_productOptionsView?.Refresh();
 
-			ProductComboBox.SelectedItem = product;
-			ProductComboBox.Text = product.Name;
+			_viewModel.SelectedProduct = product;
 
-			if (_productComboTextBox != null)
-			{
-				_productComboTextBox.Text = product.Name;
-				_productComboTextBox.CaretIndex =
-					product.Name.Length;
-			}
+			ProductTextBox.Text = product.Name;
+			ProductTextBox.CaretIndex = product.Name.Length;
 
-			_isUpdatingProductCombo = false;
-			ProductComboBox.IsDropDownOpen = false;
+			ProductSuggestionsPopup.IsOpen = false;
+			ProductSuggestionsList.SelectedIndex = -1;
+
+			_isUpdatingProductSelector = false;
+
+			Keyboard.Focus(ProductTextBox);
 		}
 
 		// -------------------------------------------------

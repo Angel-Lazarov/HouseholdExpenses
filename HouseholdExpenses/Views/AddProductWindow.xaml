@@ -69,7 +69,6 @@
             </Setter>
         </Style>
 
-        <!-- Локално подравняване на текста в ComboBox -->
         <DataTemplate x:Key="CenteredComboBoxItemTemplate">
             <Grid Height="34">
                 <TextBlock Text="{Binding Label}"
@@ -92,8 +91,36 @@
             <TextBlock Text="Име на продукта"
                        Style="{StaticResource ExpenseLabelStyle}"/>
 
-            <TextBox Text="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}"
-                     Margin="0,0,0,18"/>
+            <Grid Margin="0,0,0,18">
+                <TextBox x:Name="ProductNameTextBox"
+                         Text="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}"
+                         PreviewKeyDown="ProductNameTextBox_PreviewKeyDown"/>
+
+                <Popup x:Name="ProductSuggestionsPopup"
+                       PlacementTarget="{Binding ElementName=ProductNameTextBox}"
+                       Placement="Bottom"
+                       IsOpen="{Binding IsProductPopupOpen, Mode=TwoWay}"
+                       StaysOpen="False"
+                       AllowsTransparency="True"
+                       PopupAnimation="Fade">
+
+                    <Border Background="White"
+                            BorderBrush="#CBD2DC"
+                            BorderThickness="1"
+                            Width="{Binding ActualWidth, ElementName=ProductNameTextBox}"
+                            MaxHeight="200">
+
+                        <ListBox x:Name="ProductSuggestionsListBox"
+                                 ItemsSource="{Binding ProductSuggestions}"
+                                 SelectedItem="{Binding SelectedProductSuggestion, Mode=TwoWay}"
+                                 DisplayMemberPath="Name"
+                                 FontSize="14"
+                                 BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 PreviewKeyDown="ProductSuggestionsListBox_PreviewKeyDown"/>
+                    </Border>
+                </Popup>
+            </Grid>
 
             <TextBlock Text="Категория"
                        Style="{StaticResource ExpenseLabelStyle}"/>
@@ -112,7 +139,6 @@
                         <ColumnDefinition Width="40"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Използва глобалния TextBox шаблон -->
                     <TextBox x:Name="CategoryTextBox"
                              Grid.Column="0"
                              Height="34"
@@ -120,7 +146,8 @@
                              VerticalContentAlignment="Center"
                              Background="Transparent"
                              BorderThickness="0"
-                             Text="{Binding CategorySearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                             Text="{Binding CategorySearchText, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="CategoryTextBox_PreviewKeyDown"/>
 
                     <Button Grid.Column="1"
                             Content="▼"
@@ -142,12 +169,15 @@
                                 Width="{Binding ActualWidth, ElementName=CategoryTextBox}"
                                 MaxHeight="240">
 
-                            <ListBox ItemsSource="{Binding CategorySuggestions}"
+                            <ListBox x:Name="CategorySuggestionsListBox"
+                                     ItemsSource="{Binding CategorySuggestions}"
                                      SelectedItem="{Binding SelectedCategorySuggestion, Mode=TwoWay}"
                                      DisplayMemberPath="DisplayText"
                                      FontSize="15"
                                      BorderThickness="0"
-                                     ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     PreviewKeyDown="CategorySuggestionsListBox_PreviewKeyDown"
+                                     MouseLeftButtonUp="CategorySuggestionsListBox_MouseLeftButtonUp"/>
                         </Border>
                     </Popup>
 
@@ -200,7 +230,8 @@
             <Button Content="{Binding SaveButtonText}"
                     Command="{Binding SaveCommand}"
                     Width="145"
-                    Height="40"/>
+                    Height="40"
+                    IsDefault="True"/>
 
         </StackPanel>
     </Grid>

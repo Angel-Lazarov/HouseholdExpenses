@@ -22,10 +22,13 @@ namespace HouseholdExpenses.ViewModels
 		private PricingType _pricingType = PricingType.ByQuantity;
 		private bool _isSaving;
 		private bool _isCategoryPopupOpen;
+		private bool _isProductPopupOpen;
 		private string? _errorMessage;
 		private CategorySuggestion? _selectedCategorySuggestion;
+		private ProductSuggestion? _selectedProductSuggestion;
 
 		private List<Category> _categories = new();
+		private List<Product> _products = new();
 
 		private int? _editingProductId;
 
@@ -58,6 +61,7 @@ namespace HouseholdExpenses.ViewModels
 				() => RequestClose?.Invoke(false));
 
 			_ = LoadCategoriesAsync();
+			_ = LoadProductsAsync();
 		}
 
 		public string WindowTitle =>
@@ -80,7 +84,53 @@ namespace HouseholdExpenses.ViewModels
 
 				_productName = value;
 				OnPropertyChanged();
+
+				RebuildProductSuggestions();
 			}
+		}
+
+		public List<ProductSuggestion> ProductSuggestions
+		{
+			get;
+			private set;
+		} = new();
+
+		public ProductSuggestion? SelectedProductSuggestion
+		{
+			get => _selectedProductSuggestion;
+			set
+			{
+				if (_selectedProductSuggestion == value)
+					return;
+
+				_selectedProductSuggestion = value;
+				OnPropertyChanged();
+			}
+		}
+
+		public bool IsProductPopupOpen
+		{
+			get => _isProductPopupOpen;
+			set
+			{
+				if (_isProductPopupOpen == value)
+					return;
+
+				_isProductPopupOpen = value;
+				OnPropertyChanged();
+			}
+		}
+
+		public void SelectProductSuggestion(
+			ProductSuggestion suggestion)
+		{
+			if (suggestion == null)
+				return;
+
+			ProductName = suggestion.Name;
+
+			SelectedProductSuggestion = null;
+			IsProductPopupOpen = false;
 		}
 
 		public string CategorySearchText
@@ -111,15 +161,24 @@ namespace HouseholdExpenses.ViewModels
 			get => _selectedCategorySuggestion;
 			set
 			{
-				if (value == null)
+				if (_selectedCategorySuggestion == value)
 					return;
 
 				_selectedCategorySuggestion = value;
 				OnPropertyChanged();
-
-				CategorySearchText = value.CategoryName;
-				IsCategoryPopupOpen = false;
 			}
+		}
+
+		public void SelectCategorySuggestion(
+			CategorySuggestion suggestion)
+		{
+			if (suggestion == null)
+				return;
+
+			CategorySearchText = suggestion.CategoryName;
+
+			SelectedCategorySuggestion = null;
+			IsCategoryPopupOpen = false;
 		}
 
 		public bool IsCategoryPopupOpen
@@ -213,6 +272,7 @@ namespace HouseholdExpenses.ViewModels
 			PricingType = product.PricingType;
 
 			IsCategoryPopupOpen = false;
+			IsProductPopupOpen = false;
 
 			OnPropertyChanged(nameof(WindowTitle));
 			OnPropertyChanged(nameof(SaveButtonText));
@@ -230,6 +290,53 @@ namespace HouseholdExpenses.ViewModels
 			{
 				ErrorMessage = ex.Message;
 			}
+		}
+
+		private async Task LoadProductsAsync()
+		{
+			try
+			{
+				_products = await _productService.GetAllAsync();
+
+				RebuildProductSuggestions();
+			}
+			catch (Exception ex)
+			{
+				ErrorMessage = ex.Message;
+			}
+		}
+
+		private void RebuildProductSuggestions()
+		{
+			string search = ProductName.Trim();
+
+			List<ProductSuggestion> suggestions = new();
+
+			if (!string.IsNullOrWhiteSpace(search))
+			{
+				suggestions = _products
+					.Where(product =>
+						(!_editingProductId.HasValue ||
+						 product.Id != _editingProductId.Value) &&
+						product.Name.Contains(
+							search,
+							StringComparison.CurrentCultureIgnoreCase) &&
+						!string.Equals(
+							product.Name.Trim(),
+							search,
+							StringComparison.OrdinalIgnoreCase))
+					.OrderBy(product => product.Name)
+					.Select(product => new ProductSuggestion(
+						product.Id,
+						product.Name))
+					.ToList();
+			}
+
+			ProductSuggestions = suggestions;
+			OnPropertyChanged(nameof(ProductSuggestions));
+
+			IsProductPopupOpen = suggestions.Count > 0;
+			SelectedProductSuggestion = null;
 		}
 
 		private void RebuildCategorySuggestions()
@@ -266,6 +373,8 @@ namespace HouseholdExpenses.ViewModels
 
 			CategorySuggestions = suggestions;
 			OnPropertyChanged(nameof(CategorySuggestions));
+
+			SelectedCategorySuggestion = null;
 		}
 
 		private async Task SaveAsync()
@@ -275,7 +384,9 @@ namespace HouseholdExpenses.ViewModels
 
 			ErrorMessage = null;
 
-			if (string.IsNullOrWhiteSpace(ProductName))
+			string productName = ProductName.Trim();
+
+			if (string.IsNullOrWhiteSpace(productName))
 			{
 				ErrorMessage = "Въведи име на продукта.";
 				return;
@@ -287,13 +398,27 @@ namespace HouseholdExpenses.ViewModels
 				return;
 			}
 
+			bool duplicateExists = _products.Any(product =>
+				(!_editingProductId.HasValue ||
+				 product.Id != _editingProductId.Value) &&
+				string.Equals(
+					product.Name.Trim(),
+					productName,
+					StringComparison.OrdinalIgnoreCase));
+
+			if (duplicateExists)
+			{
+				ErrorMessage = "Продукт с това име вече съществува.";
+				return;
+			}
+
 			IsSaving = true;
 
 			try
 			{
 				Product product = new()
 				{
-					Name = ProductName.Trim(),
+					Name = productName,
 					ExpenseType = ExpenseType,
 					PricingType = PricingType
 				};
@@ -334,6 +459,19 @@ namespace HouseholdExpenses.ViewModels
 				IsSaving = false;
 			}
 		}
+	}
+
+	public class ProductSuggestion
+	{
+		public ProductSuggestion(int id, string name)
+		{
+			Id = id;
+			Name = name;
+		}
+
+		public int Id { get; }
+
+		public string Name { get; }
 	}
 
 	public class CategorySuggestion

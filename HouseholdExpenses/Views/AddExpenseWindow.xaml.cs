@@ -75,39 +75,26 @@ namespace HouseholdExpenses.Views
 				return;
 			}
 
-			if (e.Key == Key.Down)
+			if (e.Key == Key.Down || e.Key == Key.Up)
 			{
-				if (ProductSuggestionsList.SelectedIndex < 0)
+				if (e.Key == Key.Down)
 				{
-					ProductSuggestionsList.SelectedIndex = 0;
+					if (ProductSuggestionsList.SelectedIndex < 0)
+						ProductSuggestionsList.SelectedIndex = 0;
+					else if (ProductSuggestionsList.SelectedIndex <
+							 ProductSuggestionsList.Items.Count - 1)
+						ProductSuggestionsList.SelectedIndex++;
 				}
-				else if (ProductSuggestionsList.SelectedIndex <
-						 ProductSuggestionsList.Items.Count - 1)
+				else
 				{
-					ProductSuggestionsList.SelectedIndex++;
-				}
-
-				ProductSuggestionsList.ScrollIntoView(
-					ProductSuggestionsList.SelectedItem);
-
-				Keyboard.Focus(ProductSuggestionsList);
-
-				e.Handled = true;
-			}
-			else if (e.Key == Key.Up)
-			{
-				if (ProductSuggestionsList.SelectedIndex < 0)
-				{
-					ProductSuggestionsList.SelectedIndex =
-						ProductSuggestionsList.Items.Count - 1;
-				}
-				else if (ProductSuggestionsList.SelectedIndex > 0)
-				{
-					ProductSuggestionsList.SelectedIndex--;
+					if (ProductSuggestionsList.SelectedIndex < 0)
+						ProductSuggestionsList.SelectedIndex =
+							ProductSuggestionsList.Items.Count - 1;
+					else if (ProductSuggestionsList.SelectedIndex > 0)
+						ProductSuggestionsList.SelectedIndex--;
 				}
 
-				ProductSuggestionsList.ScrollIntoView(
-					ProductSuggestionsList.SelectedItem);
+				ScrollToSelectedProduct();
 
 				Keyboard.Focus(ProductSuggestionsList);
 
@@ -123,18 +110,16 @@ namespace HouseholdExpenses.Views
 			}
 		}
 
-		private void ProductSuggestionsList_MouseLeftButtonUp(
-			object sender,
-			MouseButtonEventArgs e)
-		{
-			SelectSuggestion();
-		}
-
 		private void ProductSuggestionsList_PreviewKeyDown(
 			object sender,
 			KeyEventArgs e)
 		{
-			if (e.Key == Key.Enter)
+			if (e.Key == Key.Down || e.Key == Key.Up)
+			{
+				MoveProductSelection(e.Key);
+				e.Handled = true;
+			}
+			else if (e.Key == Key.Enter)
 			{
 				SelectSuggestion();
 				e.Handled = true;
@@ -148,6 +133,52 @@ namespace HouseholdExpenses.Views
 
 				e.Handled = true;
 			}
+		}
+
+		private void MoveProductSelection(Key key)
+		{
+			int currentIndex = ProductSuggestionsList.SelectedIndex;
+			int newIndex = currentIndex;
+
+			if (key == Key.Down)
+			{
+				if (currentIndex < 0)
+					newIndex = 0;
+				else if (currentIndex < ProductSuggestionsList.Items.Count - 1)
+					newIndex = currentIndex + 1;
+			}
+			else if (key == Key.Up)
+			{
+				if (currentIndex < 0)
+					newIndex = ProductSuggestionsList.Items.Count - 1;
+				else if (currentIndex > 0)
+					newIndex = currentIndex - 1;
+			}
+
+			if (newIndex < 0)
+				return;
+
+			ProductSuggestionsList.SelectedIndex = newIndex;
+
+			ScrollToSelectedProduct();
+		}
+
+		private void ScrollToSelectedProduct()
+		{
+			if (ProductSuggestionsList.SelectedItem == null)
+				return;
+
+			ProductSuggestionsList.UpdateLayout();
+
+			ProductSuggestionsList.ScrollIntoView(
+				ProductSuggestionsList.SelectedItem);
+		}
+
+		private void ProductSuggestionsList_MouseLeftButtonUp(
+			object sender,
+			MouseButtonEventArgs e)
+		{
+			SelectSuggestion();
 		}
 
 		private void SelectSuggestion()

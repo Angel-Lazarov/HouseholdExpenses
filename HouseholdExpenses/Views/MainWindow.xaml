@@ -57,7 +57,7 @@
                            Foreground="#CBD5E0"
                            VerticalAlignment="Center"/>
 
-                <TextBlock Text="Version 1.1.2"
+                <TextBlock Text="{Binding AppVersion, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                            FontFamily="Segoe UI"
                            FontSize="11"
                            Foreground="#718096"
